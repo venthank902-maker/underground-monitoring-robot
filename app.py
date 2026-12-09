@@ -70,7 +70,9 @@ if "records" not in st.session_state:
 if st.button("Send Data to Dashboard"):
 
     record = {
-        "Time": datetime.datetime.now().strftime("%H:%M:%S"),
+       "Time": datetime.datetime.now(
+    datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+).strftime("%H:%M:%S"),
         "Temperature": temperature,
         "Humidity": humidity,
         "Air Quality": air_quality
