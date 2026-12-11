@@ -177,4 +177,41 @@ if st.session_state.records:
 
 else:
     st.info("Send data to view analytics.")
+    # Alert History
+st.subheader("🚨 Alert History")
+
+if "alerts" not in st.session_state:
+    st.session_state.alerts = []
+
+if st.button("Check Environment Alerts"):
+
+    current_time = datetime.datetime.now().strftime("%H:%M:%S")
+
+    if temperature > 35:
+        st.session_state.alerts.append({
+            "Time": current_time,
+            "Alert": "High Temperature"
+        })
+
+    if humidity > 80:
+        st.session_state.alerts.append({
+            "Time": current_time,
+            "Alert": "High Humidity"
+        })
+
+    if temperature <= 35 and humidity <= 80:
+        st.session_state.alerts.append({
+            "Time": current_time,
+            "Alert": "Environment Normal"
+        })
+
+if st.session_state.alerts:
+
+    for alert in reversed(st.session_state.alerts):
+        st.warning(
+            alert["Time"] + " - " + alert["Alert"]
+        )
+
+else:
+    st.info("No alert history available.")
 
