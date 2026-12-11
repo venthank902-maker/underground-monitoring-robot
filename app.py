@@ -316,4 +316,3 @@ st.markdown("""
 st.write("Project Guide: Faculty Guide")
 
 st.success("Thank You for Visiting Our Project!")
-
