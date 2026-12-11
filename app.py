@@ -65,6 +65,9 @@ pages = {
     "Robot": [
         st.Page("pages/5_Robot_Control.py", title="Robot Control", icon="🤖")
     ]
+    "Features": [
+    st.Page("pages/6_Obstacle_Detection.py", title="Obstacle Detection", icon="🚧")
+]
 }
 
 navigation = st.navigation(pages)
