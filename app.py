@@ -152,4 +152,29 @@ if st.session_state.records:
 
 else:
     st.info("Send data first to generate a report.")
+    # Environmental Analytics
+st.subheader("📈 Environmental Analytics")
+
+if st.session_state.records:
+
+    st.write("Temperature History")
+
+    chart_data = [
+        record["Temperature"]
+        for record in st.session_state.records
+    ]
+
+    st.line_chart(chart_data)
+
+    st.write("Humidity History")
+
+    humidity_data = [
+        record["Humidity"]
+        for record in st.session_state.records
+    ]
+
+    st.line_chart(humidity_data)
+
+else:
+    st.info("Send data to view analytics.")
 
