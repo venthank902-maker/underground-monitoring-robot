@@ -214,4 +214,45 @@ if st.session_state.alerts:
 
 else:
     st.info("No alert history available.")
+    # Robot Live Status Dashboard
+st.subheader("🤖 Robot Live Status Dashboard")
+
+if "battery" not in st.session_state:
+    st.session_state.battery = 100
+
+if "connection" not in st.session_state:
+    st.session_state.connection = "Connected"
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Robot Status",
+        "Active" if st.session_state.position < 5 else "Destination Reached"
+    )
+
+with col2:
+    st.metric(
+        "Battery Level",
+        f"{st.session_state.battery}%"
+    )
+
+with col3:
+    st.metric(
+        "Connection",
+        st.session_state.connection
+    )
+
+if st.button("Run Robot Simulation"):
+
+    if st.session_state.battery > 0:
+        st.session_state.battery -= 10
+        st.session_state.position += 1
+        st.success("Robot Simulation Running!")
+    else:
+        st.warning("Battery Low! Recharge Required.")
+
+if st.button("Recharge Robot"):
+    st.session_state.battery = 100
+    st.success("Robot Battery Recharged!")
 
