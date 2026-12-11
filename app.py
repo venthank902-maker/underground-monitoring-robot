@@ -275,4 +275,24 @@ if st.button("Run Robot Simulation"):
 if st.button("Recharge Robot"):
     st.session_state.battery = 100
     st.success("Robot Battery Recharged!")
+    # About Project
+st.subheader("📖 About Our Project")
+
+st.write("""
+The Underground Monitoring Robot is a software-based
+simulation project designed to demonstrate underground
+environmental monitoring.
+
+Main Features:
+- Temperature Monitoring
+- Humidity Monitoring
+- Air Quality Monitoring
+- Robot Movement Simulation
+- Obstacle Detection Simulation
+- Remote Data Transfer Simulation
+- Environmental Alert History
+- Report Download
+""")
+
+st.info("This project uses simulated data, not real sensors.")
 
