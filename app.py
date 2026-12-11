@@ -295,4 +295,24 @@ Main Features:
 """)
 
 st.info("This project uses simulated data, not real sensors.")
+# Our Team
+st.subheader("👩‍💻 Our Project Team")
+
+st.write("Department: Artificial Intelligence")
+
+st.write("Project Title: Underground Monitoring Robot")
+
+st.write("Team Members:")
+
+st.markdown("""
+1. Ajitha
+2. Devadharshini
+3. Indhumathi
+4. Kanimozhi
+5. Santhiya
+""")
+
+st.write("Project Guide: Faculty Guide")
+
+st.success("Thank You for Visiting Our Project!")
 
