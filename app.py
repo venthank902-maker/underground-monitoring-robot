@@ -1,6 +1,8 @@
 import streamlit as st
 import random
 import datetime
+import csv
+import io
 
 st.set_page_config(page_title="Underground Monitoring Robot")
 
@@ -103,3 +105,45 @@ if st.session_state.records:
         st.divider()
 else:
     st.info("No data available. Click Send Data to Dashboard.")
+    from sensors import get_sensor_data
+from alert import check_alert
+
+print("UNDERGROUND MONITORING ROBOT")
+print("--------------------------------")
+
+temperature, humidity, gas_level = get_sensor_data()
+
+print("Temperature:", temperature)
+print("Humidity:", humidity)
+print("Gas Level:", gas_level)
+
+check_alert(temperature, humidity, gas_level)
+
+st.subheader("📄 Environmental Report")
+
+if st.session_state.records:
+
+    output = io.StringIO()
+
+    writer = csv.DictWriter(
+        output,
+        fieldnames=[
+            "Time",
+            "Temperature",
+            "Humidity",
+            "Air Quality"
+        ]
+    )
+
+    writer.writeheader()
+    writer.writerows(st.session_state.records)
+
+    st.download_button(
+        label="Download Environmental Report",
+        data=output.getvalue(),
+        file_name="environmental_report.csv",
+        mime="text/csv"
+    )
+
+else:
+    st.info("Send data first to generate a report.")
