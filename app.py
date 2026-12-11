@@ -6,35 +6,7 @@ import io
 
 # Page Setup
 st.set_page_config(page_title="Underground Monitoring Robot")
-# Sidebar Navigation
-st.sidebar.title("🤖 Robot Menu")
 
-st.sidebar.page_link("app.py", label="Home", icon="🏠")
-
-st.sidebar.page_link(
-    "pages/1_Environmental_Monitoring.py",
-    label="Environmental Monitoring"
-)
-
-st.sidebar.page_link(
-    "pages/5_Robot_Control.py",
-    label="Robot Control"
-)
-
-st.sidebar.page_link(
-    "pages/2_Humidity.py",
-    label="Humidity"
-)
-
-st.sidebar.page_link(
-    "pages/3_Gas.py",
-    label="Gas Monitoring"
-)
-
-st.sidebar.page_link(
-    "pages/4_Alert.py",
-    label="Alert History"
-)
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
