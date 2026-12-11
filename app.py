@@ -6,6 +6,23 @@ import io
 
 # Page Setup
 st.set_page_config(page_title="Underground Monitoring Robot")
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+
+if not st.session_state.logged_in:
+    st.title("🔐 Underground Robot Login")
+
+    username = st.text_input("Enter Username")
+    password = st.text_input("Enter Password", type="password")
+
+    if st.button("Login"):
+        if username == "admin" and password == "robot123":
+            st.session_state.logged_in = True
+            st.rerun()
+        else:
+            st.error("Invalid Username or Password")
+
+    st.stop()
 
 st.title("🤖 Underground Monitoring Robot")
 st.subheader("Environmental Monitoring Dashboard")
