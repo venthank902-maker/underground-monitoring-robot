@@ -182,6 +182,7 @@ if st.sidebar.button("🚪 Logout"):
     st.session_state.logged_in = False
     st.rerun()
 
+
 # Page Navigation
 pages = {
     "Main": [
@@ -198,8 +199,13 @@ pages = {
     ],
     "Features": [
         st.Page("pages/6_Obstacle_Detection.py", title="Obstacle Detection", icon="🚧")
+    ],
+    "AI Features": [
+        st.Page("pages/7_AI_Risk_Prediction.py", title="AI Risk Prediction", icon="🧠"),
+        st.Page("pages/8_AI_Anomaly_Detection.py", title="AI Anomaly Detection", icon="🔍")
     ]
 }
 
 navigation = st.navigation(pages)
 navigation.run()
+
