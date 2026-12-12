@@ -207,7 +207,7 @@ pages = {
     "pages/9_AI_Gas_Prediction.py",
     title="AI Gas Prediction",
     icon="🌫️"
-),
+)
     ]
 }
 
