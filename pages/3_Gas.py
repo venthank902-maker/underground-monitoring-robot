@@ -140,17 +140,34 @@ def gas_live():
     # Gas Graph
     st.subheader("📊 Live Gas Level Graph")
 
-    if st.session_state.gas_history:
+    
+# Gas Graph
+st.subheader("📊 Live Gas Level Graph")
 
-        df = pd.DataFrame(
-            st.session_state.gas_history
-        )
+history = st.session_state.gas_history
 
-        st.line_chart(
-            df.set_index("Time"),
-            y="Gas Level",
-            color="#0284C7"
-        )
+valid_history = [
+    item for item in history
+    if isinstance(item, dict)
+    and "Time" in item
+    and "Gas Level" in item
+]
+
+if valid_history:
+
+    df = pd.DataFrame(
+        valid_history,
+        columns=["Time", "Gas Level"]
+    )
+
+    st.line_chart(
+        df.set_index("Time"),
+        color="#0284C7"
+    )
+
+else:
+    st.info("Collecting live gas data... Please wait.")
+
 
     # Gas Alert
     if gas_level > 70:
