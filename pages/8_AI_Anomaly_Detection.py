@@ -58,7 +58,10 @@ with col3:
 
 st.divider()
 
+
 if st.button("🔍 Analyze with AI", use_container_width=True):
+
+    st.write("AI Analysis Started...")
 
     result = detect_anomaly(
         temperature,
@@ -70,16 +73,7 @@ if st.button("🔍 Analyze with AI", use_container_width=True):
 
     if result == "Anomaly Detected":
         st.error("⚠️ ANOMALY DETECTED")
-        st.warning(
-            "Unusual environmental values identified by the AI model."
-        )
     else:
         st.success("✅ NORMAL CONDITION")
-        st.info(
-            "No anomaly identified by the demo AI model."
-        )
 
-st.caption(
-    "Experimental demonstration using synthetic training data. "
-    "Not a real underground danger detection system."
-)
+    st.write("AI Result:", result)
