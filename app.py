@@ -200,15 +200,13 @@ pages = {
     "Features": [
         st.Page("pages/6_Obstacle_Detection.py", title="Obstacle Detection", icon="🚧")
     ],
+   
     "AI Features": [
         st.Page("pages/7_AI_Risk_Prediction.py", title="AI Risk Prediction", icon="🧠"),
-        st.Page("pages/8_AI_Anomaly_Detection.py", title="AI Anomaly Detection", icon="🔍")
-        st.Page(
-    "pages/9_AI_Gas_Prediction.py",
-    title="AI Gas Prediction",
-    icon="🌫️"
-)
+        st.Page("pages/8_AI_Anomaly_Detection.py", title="AI Anomaly Detection", icon="🔍"),
+        st.Page("pages/9_AI_Gas_Prediction.py", title="AI Gas Prediction", icon="🌫️"),
     ]
+
 }
 
 navigation = st.navigation(pages)
