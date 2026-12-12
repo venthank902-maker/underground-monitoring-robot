@@ -6,6 +6,41 @@ from zoneinfo import ZoneInfo
 from ai_model import predict_risk
 
 st.set_page_config(
+    
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(135deg, #eaf2ff, #e0f7f7);
+}
+
+h1, h2, h3 {
+    color: #123d70;
+}
+
+.stButton > button {
+    background: linear-gradient(90deg, #123d70, #087e8b);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: bold;
+}
+
+.stButton > button:hover {
+    background: #087e8b;
+    color: white;
+    border: none;
+}
+
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #b9dce5;
+}
+</style>
+""", unsafe_allow_html=True)
+
     page_title="AI Risk Prediction",
     page_icon="🤖",
     layout="wide"
