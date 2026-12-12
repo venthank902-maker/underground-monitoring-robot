@@ -20,30 +20,163 @@ if not st.session_state.logged_in:
     st.stop()
 
 # Home Page
+
 def home():
-    st.title("🤖 Underground Monitoring Robot")
-    st.subheader("Home Dashboard")
-    st.info("Demo Simulation - Not real sensor data")
 
-    st.write("Welcome to our project!")
-    st.write("Select a page from the left menu.")
+    st.markdown("""
+    <style>
+    .main {
+        background-color: #f4f7fc;
+    }
+    .hero {
+        background: linear-gradient(120deg, #071a36, #123d70, #087e8b);
+        padding: 40px;
+        border-radius: 18px;
+        color: white;
+    }
+    .hero h1 {
+        color: white;
+        font-size: 36px;
+    }
+    .hero p {
+        color: #e0edf7;
+        font-size: 17px;
+    }
+    .feature {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid #dce5f0;
+        min-height: 145px;
+    }
+    .feature h3 {
+        color: #123d70;
+    }
+    .feature p {
+        color: #52647a;
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
-    st.subheader("Project Features")
-    st.write("""
-    - Temperature Monitoring
-    - Humidity Monitoring
-    - Gas Monitoring
-    - Alert System
-    - Robot Control
+    # Welcome Banner
+    st.markdown("""
+    <div class="hero">
+        <h1>🤖 UNDERGROUND MONITORING ROBOT</h1>
+        <p>Smart Environmental Monitoring & Remote Robot Control System</p>
+        <hr>
+        <p>
+        An intelligent Python-based system for underground
+        environmental monitoring, safety alerts and robotic control.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+    st.info("🧪 DEMO MODE | Simulated Sensor Data - No Real Hardware Connected")
+
+    # Overview
+    st.subheader("📊 System Overview")
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        st.markdown("""
+        <div class="feature">
+        <h3>🌡️ Temperature</h3>
+        <p>Monitor underground temperature conditions.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c2:
+        st.markdown("""
+        <div class="feature">
+        <h3>💧 Humidity</h3>
+        <p>Track environmental moisture levels.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c3:
+        st.markdown("""
+        <div class="feature">
+        <h3>🌫️ Gas Detection</h3>
+        <p>Monitor gas levels and safety conditions.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.subheader("⚙️ Robot Features")
+
+    c4, c5, c6 = st.columns(3)
+
+    with c4:
+        st.markdown("""
+        <div class="feature">
+        <h3>🚨 Alert System</h3>
+        <p>Generate warnings when readings exceed safety limits.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c5:
+        st.markdown("""
+        <div class="feature">
+        <h3>🤖 Robot Control</h3>
+        <p>Access the robot movement control interface.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with c6:
+        st.markdown("""
+        <div class="feature">
+        <h3>🚧 Obstacle Detection</h3>
+        <p>Demonstrate obstacle detection through simulation.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.write("")
+    st.subheader("🔄 Working Process")
+
+    st.markdown("""
+    **01. Environmental Monitoring**
+
+    Collect temperature, humidity and gas readings.
+
+    **02. Data Processing**
+
+    Process environmental readings using Python.
+
+    **03. Safety Analysis**
+
+    Compare readings with configured safety thresholds.
+
+    **04. Alert Generation**
+
+    Display warnings when abnormal conditions are detected.
+
+    **05. Robot Control**
+
+    Access robot movement and obstacle detection modules.
     """)
 
-    st.subheader("Our Team")
-    st.write("""
-    1. Ajitha
-    2. Devadharshini
-    3. Indhumathi
-    4. Kanimozhi
-    5. Santhiya
+    st.divider()
+
+    st.subheader("👨‍💻 Project Development Team")
+
+    team = ["Ajitha", "Devadharshini", "Indhumathi",
+            "Kanimozhi", "Santhiya"]
+
+    for i, member in enumerate(team, 1):
+        st.write(f"**{i}. {member}**")
+
+    st.divider()
+
+    st.markdown("""
+    <div style="text-align:center; color:gray;">
+    <h4>UNDERGROUND MONITORING ROBOT</h4>
+    Python | Streamlit | Environmental Monitoring
+    <p>Academic Project Demonstration</p>
+    </div>
+    """, unsafe_allow_html=True)
+
     """)
 
 # Logout
