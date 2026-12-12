@@ -1,138 +1,247 @@
 
 import streamlit as st
 import pandas as pd
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
 
-st.set_page_config(page_title="Safety Alert Center", page_icon="🚨", layout="wide")
+st.set_page_config(
+    page_title="Live Alert Monitoring",
+    page_icon="🚨",
+    layout="wide"
+)
 
-temperature, humidity, gas_level = get_sensor_data()
+# Initialize History
+if "alert_history" not in st.session_state:
+    st.session_state.alert_history = []
 
+if "alert_last_record" not in st.session_state:
+    st.session_state.alert_last_record = None
+
+
+# Red Theme
 st.markdown("""
 <style>
-.stApp { background-color: #f3f6fc; }
-.hero {
-    background: linear-gradient(120deg, #351329, #8d2947, #d35454);
-    padding: 30px;
-    border-radius: 16px;
+.stApp {
+    background-color: #FFF5F5;
 }
-.hero h1 { color: white; font-size: 34px; }
-.hero p { color: #ffe4e9; }
-.alert-card {
+
+.hero-header {
+    background: linear-gradient(
+        110deg,
+        #5B101B 0%,
+        #DC2626 100%
+    );
+    padding: 35px 28px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(180, 0, 0, 0.18);
+}
+
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    margin: 0 0 18px 0;
+}
+
+.hero-header p {
+    color: #FEE2E2 !important;
+    font-size: 15px;
+    margin: 12px 0;
+}
+
+[data-testid="stMetric"] {
     background: white;
-    padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #e1e6ef;
-    min-height: 135px;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #FECACA;
+    box-shadow: 0 4px 12px rgba(180, 0, 0, 0.08);
 }
-.alert-card h3 { color: #344b68; }
-.alert-card p { color: #64748b; }
+
+[data-testid="stMetricLabel"] {
+    color: #991B1B !important;
+    font-weight: bold;
+}
+
+[data-testid="stMetricValue"] {
+    color: #DC2626 !important;
+    font-weight: bold;
+}
+
+h2, h3 {
+    color: #991B1B !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
+
+# Red Header
 st.markdown("""
-<div class="hero">
-<h1>🚨 Environmental Safety Alert Center</h1>
-<p>Underground Robot - Central Warning & Monitoring System</p>
-<p>Temperature | Humidity | Gas Detection</p>
+<div class="hero-header">
+    <h1>🚨 LIVE ALERT MONITORING SYSTEM</h1>
+    <p>Underground Robot – Emergency & Safety Monitoring</p>
+    <p>Automatic Hazard Detection & Warning System</p>
 </div>
 """, unsafe_allow_html=True)
 
-st.info("🧪 DEMO MODE - Alerts are based on simulated sensor readings.")
+st.caption("Underground Monitoring Robot | Live Safety Simulation")
 
-# Threshold checking
-temp_alert = temperature > 40
-humidity_alert = humidity > 80
-gas_alert = gas_level > 70
 
-alert_count = sum([temp_alert, humidity_alert, gas_alert])
+# Live Alert Monitoring
+@st.fragment(run_every="1s")
+def alert_live():
 
-st.subheader("📊 Safety Overview")
+    temperature, humidity, gas_level = get_sensor_data()
 
-c1, c2, c3 = st.columns(3)
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-with c1:
-    st.metric("🌡️ Temperature", f"{temperature} °C",
-              delta="HIGH" if temp_alert else "Normal",
-              delta_color="inverse")
+    # Safety Conditions
+    temp_danger = temperature > 40
+    humidity_danger = humidity > 80
+    gas_danger = gas_level > 70
 
-with c2:
-    st.metric("💧 Humidity", f"{humidity} %",
-              delta="HIGH" if humidity_alert else "Normal",
-              delta_color="inverse")
+    # Save History Every 5 Seconds
+    if (
+        st.session_state.alert_last_record is None
+        or (now - st.session_state.alert_last_record).total_seconds() >= 5
+    ):
+        st.session_state.alert_history.append({
+            "Time": now.strftime("%I:%M:%S %p"),
+            "Temperature": temperature,
+            "Humidity": humidity,
+            "Gas Level": gas_level
+        })
 
-with c3:
-    st.metric("🌫️ Gas Level", gas_level,
-              delta="DANGER" if gas_alert else "Normal",
-              delta_color="inverse")
+        st.session_state.alert_history = (
+            st.session_state.alert_history[-30:]
+        )
 
-st.divider()
+        st.session_state.alert_last_record = now
 
-st.subheader("🚨 Alert Notifications")
+    # Live Date and Time
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
+    )
 
-if alert_count == 0:
-    st.success("✅ ALL SYSTEMS NORMAL - No environmental alerts detected.")
+    st.divider()
 
-if temp_alert:
-    st.error(f"🌡️ HIGH TEMPERATURE ALERT! Current reading: {temperature} °C")
+    # Current Sensor Values
+    st.subheader("📊 Live Environmental Status")
 
-if humidity_alert:
-    st.warning(f"💧 HIGH HUMIDITY ALERT! Current reading: {humidity}%")
+    col1, col2, col3 = st.columns(3)
 
-if gas_alert:
-    st.error(f"🌫️ GAS DANGER ALERT! Current reading: {gas_level}")
+    with col1:
+        st.metric(
+            "🌡️ Temperature",
+            f"{temperature} °C"
+        )
 
-st.subheader("📋 Sensor Safety Status")
+        if temp_danger:
+            st.error("HIGH TEMPERATURE")
+        else:
+            st.success("NORMAL")
 
-status_data = pd.DataFrame({
-    "Sensor": ["Temperature", "Humidity", "Gas"],
-    "Current Reading": [
-        f"{temperature} °C",
-        f"{humidity} %",
-        str(gas_level)
-    ],
-    "Threshold": ["40 °C", "80 %", "70"],
-    "Status": [
-        "DANGER" if temp_alert else "NORMAL",
-        "WARNING" if humidity_alert else "NORMAL",
-        "DANGER" if gas_alert else "NORMAL"
+    with col2:
+        st.metric(
+            "💧 Humidity",
+            f"{humidity} %"
+        )
+
+        if humidity_danger:
+            st.error("HIGH HUMIDITY")
+        else:
+            st.success("NORMAL")
+
+    with col3:
+        st.metric(
+            "☁️ Gas Level",
+            f"{gas_level} %"
+        )
+
+        if gas_danger:
+            st.error("HIGH GAS")
+        else:
+            st.success("SAFE")
+
+    st.divider()
+
+    # Overall Alert Status
+    st.subheader("🚨 Overall Safety Status")
+
+    danger_count = sum([
+        temp_danger,
+        humidity_danger,
+        gas_danger
+    ])
+
+    if danger_count > 0:
+
+        st.error(
+            f"🚨 WARNING! {danger_count} safety condition(s) detected."
+        )
+
+        if temp_danger:
+            st.error("🌡️ Temperature exceeds 40°C.")
+
+        if humidity_danger:
+            st.error("💧 Humidity exceeds 80%.")
+
+        if gas_danger:
+            st.error("☁️ Gas level exceeds 70%.")
+
+    else:
+        st.success(
+            "✅ ALL SYSTEMS NORMAL – No simulated hazards detected."
+        )
+
+    st.divider()
+
+    # Live Graph
+    st.subheader("📈 Live Environmental Monitoring Graph")
+
+    history = st.session_state.alert_history
+
+    valid_history = [
+        item for item in history
+        if isinstance(item, dict)
+        and all(
+            key in item for key in [
+                "Time", "Temperature",
+                "Humidity", "Gas Level"
+            ]
+        )
     ]
-})
 
-st.dataframe(status_data, use_container_width=True, hide_index=True)
+    if valid_history:
 
-st.subheader("📈 Environmental Safety Levels")
+        df = pd.DataFrame(valid_history)
 
-a, b, c = st.columns(3)
+        st.line_chart(
+            df.set_index("Time"),
+            height=350
+        )
 
-with a:
-    st.write("🌡️ Temperature")
-    st.progress(min(max(float(temperature) / 60, 0.0), 1.0))
+    else:
+        st.info("Collecting live monitoring data...")
 
-with b:
-    st.write("💧 Humidity")
-    st.progress(min(max(float(humidity) / 100, 0.0), 1.0))
+    st.divider()
 
-with c:
-    st.write("🌫️ Gas Level")
-    st.progress(min(max(float(gas_level) / 100, 0.0), 1.0))
+    # Safety Summary
+    st.subheader("🛡️ Safety Summary")
 
-st.subheader("🛡️ Safety Information")
+    if danger_count == 0:
+        st.success("Robot Environment Status: SAFE")
+    else:
+        st.error("Robot Environment Status: HAZARD DETECTED")
 
-st.markdown("""
-<div class="alert-card">
-<h3>🚨 Automatic Alert Monitoring</h3>
-<p>Temperature above 40°C, humidity above 80%,
-or gas level above 70 triggers a warning.</p>
-<p>The thresholds are software demo settings,
-not certified underground safety limits.</p>
-</div>
-""", unsafe_allow_html=True)
+    st.caption(
+        "Values update every 5 seconds. "
+        "This is a software simulation, not physical sensor data. "
+        "Thresholds are configured for project demonstration."
+    )
 
-st.divider()
 
-st.markdown("""
-<center>
-<h4>🤖 UNDERGROUND MONITORING ROBOT</h4>
-Environmental Safety & Alert Management System
-</center>
-""", unsafe_allow_html=True)
+alert_live()
