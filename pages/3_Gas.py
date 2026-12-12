@@ -104,7 +104,7 @@ def gas_live():
     ):
         st.session_state.gas_history.append({
             "Time": now.strftime("%I:%M:%S %p"),
-            "Gas Level": gas_level
+            "Gas Level": float(gas_level)
         })
 
         st.session_state.gas_history = (
@@ -115,7 +115,8 @@ def gas_live():
 
     # Live Date and Time
     st.markdown(
-        f"### 📅 {now.strftime('%d-%m-%Y')}  |  🕒 {now.strftime('%I:%M:%S %p')} IST"
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
     st.divider()
@@ -137,46 +138,42 @@ def gas_live():
 
     st.divider()
 
-    # Gas Graph
+    # Live Gas Graph
     st.subheader("📊 Live Gas Level Graph")
 
-    
-# Gas Graph
-st.subheader("📊 Live Gas Level Graph")
+    valid_history = [
+        item for item in st.session_state.gas_history
+        if isinstance(item, dict)
+        and "Time" in item
+        and "Gas Level" in item
+    ]
 
-history = st.session_state.gas_history
+    if valid_history:
 
-valid_history = [
-    item for item in history
-    if isinstance(item, dict)
-    and "Time" in item
-    and "Gas Level" in item
-]
+        df = pd.DataFrame(valid_history)
 
-if valid_history:
+        st.line_chart(
+            df,
+            x="Time",
+            y="Gas Level",
+            color="#0284C7",
+            height=350
+        )
 
-    df = pd.DataFrame(
-        valid_history,
-        columns=["Time", "Gas Level"]
-    )
-
-    st.line_chart(
-        df.set_index("Time"),
-        color="#0284C7"
-    )
-
-else:
-    st.info("Collecting live gas data... Please wait.")
-
+    else:
+        st.info("Collecting live gas data... Please wait.")
 
     # Gas Alert
+    st.divider()
+    st.subheader("🚨 Gas Safety Status")
+
     if gas_level > 70:
         st.error(
-            "⚠️ Warning! Gas level exceeds the configured safety threshold."
+            "⚠️ DANGER! Gas level exceeds the configured safety threshold."
         )
     else:
-        st.info(
-            "Gas level is within the configured safe range."
+        st.success(
+            "✅ Gas level is within the configured safe range."
         )
 
     st.caption(
