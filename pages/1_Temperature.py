@@ -5,6 +5,12 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data, get_live_datetime
 
+def get_live_datetime():
+
+    return datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    ).strftime("%d-%m-%Y | %I:%M:%S %p")
+
 st.set_page_config(
     page_title="Live Temperature Monitoring",
     page_icon="🌡️",
