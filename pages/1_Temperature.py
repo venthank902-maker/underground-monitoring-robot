@@ -1,15 +1,10 @@
 
 import streamlit as st
 import pandas as pd
+import random
 from datetime import datetime
 from zoneinfo import ZoneInfo
-from sensors import get_sensor_data, get_live_datetime
-
-def get_live_datetime():
-
-    return datetime.now(
-        ZoneInfo("Asia/Kolkata")
-    ).strftime("%d-%m-%Y | %I:%M:%S %p")
+from sensors import get_sensor_data
 
 st.set_page_config(
     page_title="Live Temperature Monitoring",
@@ -17,6 +12,7 @@ st.set_page_config(
     layout="wide"
 )
 
+# Initialize history
 if "temperature_history" not in st.session_state:
     st.session_state.temperature_history = []
 
@@ -24,8 +20,13 @@ if "temperature_last_record" not in st.session_state:
     st.session_state.temperature_last_record = None
 
 
+# Blue Theme
 st.markdown("""
 <style>
+.stApp {
+    background-color: #F4F9FF;
+}
+
 .hero-header {
     background: linear-gradient(
         110deg,
@@ -51,8 +52,34 @@ st.markdown("""
     font-size: 15px;
     margin: 12px 0;
 }
-</style>
 
+[data-testid="stMetric"] {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
+    box-shadow: 0 4px 12px rgba(0, 80, 150, 0.08);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
+    font-weight: bold;
+}
+
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+    font-weight: bold;
+}
+
+h2, h3 {
+    color: #075985 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# Header
+st.markdown("""
 <div class="hero-header">
     <h1>🌡️ LIVE TEMPERATURE MONITORING</h1>
     <p>Underground Environmental Monitoring System</p>
@@ -61,13 +88,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-st.markdown(
-    '<div class="main-title">🌡️ Live Temperature Monitoring</div>',
-    unsafe_allow_html=True
-)
-
 st.caption("Underground Monitoring Robot | Live Simulation")
 
+
+# Live Monitoring
 @st.fragment(run_every="1s")
 def temperature_live():
 
@@ -75,12 +99,13 @@ def temperature_live():
 
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
+    # Save graph data every 5 seconds
     if (
         st.session_state.temperature_last_record is None
         or (now - st.session_state.temperature_last_record).total_seconds() >= 5
     ):
         st.session_state.temperature_history.append({
-            "Time": now.strftime("%H:%M:%S"),
+            "Time": now.strftime("%I:%M:%S %p"),
             "Temperature": temperature
         })
 
@@ -90,12 +115,14 @@ def temperature_live():
 
         st.session_state.temperature_last_record = now
 
+    # Live Date and Time
     st.markdown(
-        f"**📅 Live Date & Time (IST):** {get_live_datetime()}"
+        f"### 📅 {now.strftime('%d-%m-%Y')}  |  🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
     st.divider()
 
+    # Temperature and Status
     col1, col2 = st.columns(2)
 
     with col1:
@@ -112,20 +139,34 @@ def temperature_live():
 
     st.divider()
 
+    # Graph
     st.subheader("📊 Live Temperature Graph")
 
     if st.session_state.temperature_history:
+
         df = pd.DataFrame(
             st.session_state.temperature_history
         )
+
         st.line_chart(
             df.set_index("Time"),
-            y="Temperature"
+            y="Temperature",
+            color="#0284C7"
         )
 
-    st.info(
-        "Temperature values update automatically every 5 seconds. "
+    # Alert Information
+    if temperature > 40:
+        st.error("⚠️ Warning! Temperature exceeds the safe limit.")
+
+    else:
+        st.info(
+            "Temperature is within the normal range."
+        )
+
+    st.caption(
+        "Temperature updates every 5 seconds. "
         "This is a software simulation, not a physical sensor reading."
     )
+
 
 temperature_live()
