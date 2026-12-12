@@ -1,106 +1,171 @@
 
 import streamlit as st
 import pandas as pd
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
 
-st.set_page_config(page_title="Gas Monitoring", page_icon="🌫️", layout="wide")
+st.set_page_config(
+    page_title="Live Gas Detection",
+    page_icon="☁️",
+    layout="wide"
+)
 
-temperature, humidity, gas_level = get_sensor_data()
-
-st.markdown("""
-<style>
-.stApp { background-color: #f3f6fc; }
-.hero {
-    background: linear-gradient(120deg, #10213d, #344c70, #087e78);
-    padding: 30px;
-    border-radius: 16px;
-}
-.hero h1 { color: white; font-size: 34px; }
-.hero p { color: #e0edf7; }
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #dce5f0;
-}
-.card h3 { color: #245b70; }
-.card p { color: #53657c; }
-</style>
-""", unsafe_allow_html=True)
-
-st.markdown("""
-<div class="hero">
-<h1>🌫️ Underground Gas Detection</h1>
-<p>Gas Level Monitoring & Environmental Safety System</p>
-<p>Python | Streamlit | Gas Analysis</p>
-</div>
-""", unsafe_allow_html=True)
-
-st.info("🧪 DEMO MODE - Simulated gas readings. No physical gas sensor connected.")
-
-st.subheader("📊 Gas Monitoring Overview")
-
-c1, c2, c3 = st.columns(3)
-
-with c1:
-    st.metric("🌫️ Gas Level", gas_level)
-
-with c2:
-    st.metric("🎯 Safety Threshold", "70")
-
-with c3:
-    st.metric("⚙️ Gas Status",
-              "DANGER" if gas_level > 70 else "NORMAL")
-
-st.subheader("🚨 Gas Safety Alert")
-
-if gas_level > 70:
-    st.error("⚠️ DANGER! High Gas Level Detected. Check the environment.")
-else:
-    st.success("✅ Gas level is within the configured safety limit.")
-
-st.subheader("📊 Gas Concentration Level")
-st.progress(min(max(float(gas_level) / 100, 0.0), 1.0))
-st.caption("Illustrative gas-level scale: 0 to 100 units. Not a calibrated concentration measurement.")
-
-st.subheader("📈 Gas Level History")
-
+# Initialize History
 if "gas_history" not in st.session_state:
     st.session_state.gas_history = []
 
-st.session_state.gas_history.append(gas_level)
-st.session_state.gas_history = st.session_state.gas_history[-20:]
+if "gas_last_record" not in st.session_state:
+    st.session_state.gas_last_record = None
 
-chart = pd.DataFrame({
-    "Gas Level": st.session_state.gas_history
-})
 
-st.line_chart(chart, height=350)
-st.caption("Demo history collected when this page runs.")
+# Blue Theme
+st.markdown("""
+<style>
+.stApp {
+    background-color: #F4F9FF;
+}
 
-st.subheader("🔍 Gas Detection Information")
+.hero-header {
+    background: linear-gradient(
+        110deg,
+        #102D4D 0%,
+        #087E99 100%
+    );
+    padding: 35px 28px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(0, 60, 100, 0.18);
+}
 
-a, b = st.columns(2)
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    margin: 0 0 18px 0;
+}
 
-with a:
-    st.markdown("""
-    <div class="card">
-    <h3>🌫️ Gas Monitoring</h3>
-    <p>Observes simulated gas-level readings
-    for underground environmental analysis.</p>
-    </div>
-    """, unsafe_allow_html=True)
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
+    margin: 12px 0;
+}
 
-with b:
-    st.markdown("""
-    <div class="card">
-    <h3>🚨 Danger Detection</h3>
-    <p>Displays a danger alert when the gas
-    reading exceeds the configured threshold of 70.</p>
-    </div>
-    """, unsafe_allow_html=True)
+[data-testid="stMetric"] {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
+    box-shadow: 0 4px 12px rgba(0, 80, 150, 0.08);
+}
 
-st.divider()
-st.markdown("<center>🤖 UNDERGROUND MONITORING ROBOT<br>Gas Detection Module</center>",
-            unsafe_allow_html=True)
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
+    font-weight: bold;
+}
 
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+    font-weight: bold;
+}
+
+h2, h3 {
+    color: #075985 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+# Header
+st.markdown("""
+<div class="hero-header">
+    <h1>☁️ LIVE GAS DETECTION</h1>
+    <p>Underground Gas Monitoring & Safety System</p>
+    <p>Automatic Gas Level Simulation & Danger Alerts</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.caption("Underground Monitoring Robot | Live Simulation")
+
+
+# Live Monitoring
+@st.fragment(run_every="1s")
+def gas_live():
+
+    temperature, humidity, gas_level = get_sensor_data()
+
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+
+    # Save graph data every 5 seconds
+    if (
+        st.session_state.gas_last_record is None
+        or (now - st.session_state.gas_last_record).total_seconds() >= 5
+    ):
+        st.session_state.gas_history.append({
+            "Time": now.strftime("%I:%M:%S %p"),
+            "Gas Level": gas_level
+        })
+
+        st.session_state.gas_history = (
+            st.session_state.gas_history[-30:]
+        )
+
+        st.session_state.gas_last_record = now
+
+    # Live Date and Time
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')}  |  🕒 {now.strftime('%I:%M:%S %p')} IST"
+    )
+
+    st.divider()
+
+    # Gas Level and Status
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "☁️ Current Gas Level",
+            f"{gas_level} %"
+        )
+
+    with col2:
+        if gas_level > 70:
+            st.error("🚨 DANGER - HIGH GAS LEVEL")
+        else:
+            st.success("✅ SAFE GAS LEVEL")
+
+    st.divider()
+
+    # Gas Graph
+    st.subheader("📊 Live Gas Level Graph")
+
+    if st.session_state.gas_history:
+
+        df = pd.DataFrame(
+            st.session_state.gas_history
+        )
+
+        st.line_chart(
+            df.set_index("Time"),
+            y="Gas Level",
+            color="#0284C7"
+        )
+
+    # Gas Alert
+    if gas_level > 70:
+        st.error(
+            "⚠️ Warning! Gas level exceeds the configured safety threshold."
+        )
+    else:
+        st.info(
+            "Gas level is within the configured safe range."
+        )
+
+    st.caption(
+        "Gas values update every 5 seconds. "
+        "This is a software simulation, not a physical gas sensor reading."
+    )
+
+
+gas_live()
