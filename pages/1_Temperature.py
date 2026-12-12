@@ -17,20 +17,43 @@ if "temperature_history" not in st.session_state:
 if "temperature_last_record" not in st.session_state:
     st.session_state.temperature_last_record = None
 
+
 st.markdown("""
 <style>
-.main-title {
-    font-size: 34px;
-    font-weight: bold;
-    color: #1596C5;
+.hero-header {
+    background: linear-gradient(
+        110deg,
+        #102D4D 0%,
+        #087E99 100%
+    );
+    padding: 35px 28px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(0, 60, 100, 0.18);
 }
-.status-box {
-    padding: 15px;
-    border-radius: 12px;
-    background: rgba(30, 150, 200, 0.10);
+
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    margin: 0 0 18px 0;
+}
+
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
+    margin: 12px 0;
 }
 </style>
+
+<div class="hero-header">
+    <h1>🌡️ LIVE TEMPERATURE MONITORING</h1>
+    <p>Underground Environmental Monitoring System</p>
+    <p>Automatic Temperature Simulation & Safety Alerts</p>
+</div>
 """, unsafe_allow_html=True)
+
 
 st.markdown(
     '<div class="main-title">🌡️ Live Temperature Monitoring</div>',
