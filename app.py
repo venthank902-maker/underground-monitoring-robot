@@ -177,8 +177,6 @@ def home():
     </div>
     """, unsafe_allow_html=True)
 
-    """)
-
 # Logout
 if st.sidebar.button("🚪 Logout"):
     st.session_state.logged_in = False
