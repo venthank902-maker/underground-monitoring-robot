@@ -2,95 +2,65 @@
 import streamlit as st
 import pandas as pd
 import random
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-# Initialize session state
-defaults = {
-    "obstacle_distance": 85,
-    "obstacle_status": "CLEAR",
-    "obstacle_history": [],
-    "obstacle_logs": ["Obstacle detection system initialized."],
-    "robot_auto_stop": False
-}
+st.set_page_config(
+    page_title="Live Obstacle Detection",
+    page_icon="🚧",
+    layout="wide"
+)
 
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value.copy() if isinstance(value, list) else value
+# Initialize History
+if "obstacle_history" not in st.session_state:
+    st.session_state.obstacle_history = []
 
+if "obstacle_last_record" not in st.session_state:
+    st.session_state.obstacle_last_record = None
 
-# Detection function
-def scan_obstacle():
+if "obstacle_distance" not in st.session_state:
+    st.session_state.obstacle_distance = 100
 
-    distance = random.randint(5, 150)
-
-    st.session_state.obstacle_distance = distance
-
-    if distance <= 20:
-        st.session_state.obstacle_status = "DANGER"
-        st.session_state.robot_auto_stop = True
-        message = "Obstacle detected! Robot stopped automatically."
-
-    elif distance <= 50:
-        st.session_state.obstacle_status = "WARNING"
-        st.session_state.robot_auto_stop = False
-        message = "Obstacle nearby. Reduce robot speed."
-
-    else:
-        st.session_state.obstacle_status = "CLEAR"
-        st.session_state.robot_auto_stop = False
-        message = "Path is clear. Safe to proceed in simulation."
-
-    st.session_state.obstacle_history.append({
-        "Scan": len(st.session_state.obstacle_history) + 1,
-        "Distance (cm)": distance
-    })
-
-    st.session_state.obstacle_history = (
-        st.session_state.obstacle_history[-30:]
-    )
-
-    st.session_state.obstacle_logs.insert(0, message)
-    st.session_state.obstacle_logs = (
-        st.session_state.obstacle_logs[:10]
-    )
+if "obstacle_running" not in st.session_state:
+    st.session_state.obstacle_running = True
 
 
-# Professional design
+# Blue Theme
 st.markdown("""
 <style>
 .stApp {
-    background-color: #f3f6fc;
+    background-color: #F4F9FF;
 }
-
-.hero {
-    background: linear-gradient(120deg, #101c35, #284d70, #087f83);
-    padding: 30px;
-    border-radius: 16px;
-    margin-bottom: 20px;
+.hero-header {
+    background: linear-gradient(110deg, #102D4D, #087E99);
+    padding: 35px 28px;
+    border-radius: 20px;
+    margin-bottom: 25px;
 }
-
-.hero h1 {
-    color: white;
-    font-size: 34px;
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
 }
-
-.hero p {
-    color: #e0edf7;
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
 }
-
-.obstacle-card {
+[data-testid="stMetric"] {
     background: white;
     padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #dce5f0;
-    min-height: 125px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
 }
-
-.obstacle-card h3 {
-    color: #205574;
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
+    font-weight: bold;
 }
-
-.obstacle-card p {
-    color: #53657c;
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+}
+h2, h3 {
+    color: #075985 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -98,174 +68,133 @@ st.markdown("""
 
 # Header
 st.markdown("""
-<div class="hero">
-    <h1>🚧 OBSTACLE DETECTION SYSTEM</h1>
-    <p>Smart Underground Robot Navigation & Safety System</p>
-    <p>Distance Detection | Collision Prevention | Robot Safety</p>
-</div>
-""", unsafe_allow_html=True)
-
-st.info("🧪 DEMO MODE - Simulated distance readings. No physical sensor connected.")
-
-
-# Overview
-st.subheader("📊 Detection Overview")
-
-c1, c2, c3 = st.columns(3)
-
-with c1:
-    st.metric(
-        "📡 Obstacle Distance",
-        f"{st.session_state.obstacle_distance} cm"
-    )
-
-with c2:
-    st.metric(
-        "🚦 Detection Status",
-        st.session_state.obstacle_status
-    )
-
-with c3:
-    st.metric(
-        "🛑 Auto Stop",
-        "ACTIVE" if st.session_state.robot_auto_stop else "INACTIVE"
-    )
-
-
-# Detection status
-st.subheader("🚨 Obstacle Safety Status")
-
-distance = st.session_state.obstacle_distance
-
-if distance <= 20:
-    st.error("🔴 DANGER! Obstacle detected very close. Stop the robot!")
-
-elif distance <= 50:
-    st.warning("🟡 WARNING! Obstacle detected nearby. Move carefully.")
-
-else:
-    st.success("🟢 PATH CLEAR! No nearby obstacle detected in simulation.")
-
-
-# Distance visualization
-st.subheader("📡 Distance Measurement")
-
-st.progress(
-    min(max(float(distance) / 150, 0.0), 1.0)
-)
-
-st.caption("Detection range: 0 cm to 150 cm | Warning: 50 cm | Danger: 20 cm")
-
-
-# Scanner controls
-st.divider()
-st.subheader("🎮 Obstacle Scanner Control")
-
-a, b = st.columns(2)
-
-with a:
-    if st.button("🔍 SCAN FOR OBSTACLES", use_container_width=True):
-        scan_obstacle()
-        st.rerun()
-
-with b:
-    if st.button("🔄 RESET SCANNER", use_container_width=True):
-        st.session_state.obstacle_distance = 85
-        st.session_state.obstacle_status = "CLEAR"
-        st.session_state.obstacle_history = []
-        st.session_state.obstacle_logs = ["Scanner reset."]
-        st.session_state.robot_auto_stop = False
-        st.rerun()
-
-
-# Obstacle detection visualization
-st.subheader("🛣️ Obstacle Detection View")
-
-if distance <= 20:
-    obstacle_color = "#dc2626"
-    obstacle_text = "DANGER"
-    obstacle_emoji = "🚧"
-elif distance <= 50:
-    obstacle_color = "#d97706"
-    obstacle_text = "WARNING"
-    obstacle_emoji = "⚠️"
-else:
-    obstacle_color = "#16a34a"
-    obstacle_text = "CLEAR"
-    obstacle_emoji = "✅"
-
-st.markdown(f"""
-<div class="obstacle-card" style="text-align:center;">
-    <h2>🤖 &nbsp;&nbsp; {obstacle_emoji}</h2>
-    <h3 style="color:{obstacle_color};">{obstacle_text}</h3>
-    <h2 style="color:#243b53;">{distance} cm</h2>
-    <p>Robot-to-obstacle simulated distance</p>
+<div class="hero-header">
+    <h1>🚧 LIVE OBSTACLE DETECTION</h1>
+    <p>Underground Robot Obstacle Monitoring System</p>
+    <p>Automatic Distance Simulation & Collision Alerts</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# Distance history
-st.subheader("📈 Obstacle Distance History")
+@st.fragment(run_every="1s")
+def obstacle_live():
 
-if st.session_state.obstacle_history:
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-    history = pd.DataFrame(
-        st.session_state.obstacle_history
+    # Generate new simulated distance every 3 seconds
+    if (
+        st.session_state.obstacle_running
+        and (
+            st.session_state.obstacle_last_record is None
+            or (now - st.session_state.obstacle_last_record).total_seconds() >= 3
+        )
+    ):
+        distance = random.randint(5, 150)
+
+        st.session_state.obstacle_distance = distance
+
+        st.session_state.obstacle_history.append({
+            "Time": now.strftime("%I:%M:%S %p"),
+            "Distance": distance
+        })
+
+        st.session_state.obstacle_history = (
+            st.session_state.obstacle_history[-30:]
+        )
+
+        st.session_state.obstacle_last_record = now
+
+    distance = st.session_state.obstacle_distance
+
+    # Live Date & Time
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
-    st.line_chart(
-        history.set_index("Scan")[["Distance (cm)"]],
-        height=300
+    st.divider()
+
+    # Detection Metrics
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "📏 Obstacle Distance",
+            f"{distance} cm"
+        )
+
+    with col2:
+        if distance <= 20:
+            st.error("🚨 DANGER - OBSTACLE VERY CLOSE")
+        elif distance <= 50:
+            st.warning("⚠️ WARNING - OBSTACLE DETECTED")
+        else:
+            st.success("✅ PATH CLEAR")
+
+    st.divider()
+
+    # Automatic Robot Status
+    st.subheader("🤖 Automatic Robot Safety Control")
+
+    if distance <= 20:
+        st.error("🛑 AUTO STOP ACTIVATED")
+        st.write("Obstacle is very close. Simulated robot movement stopped.")
+
+    elif distance <= 50:
+        st.warning("⚠️ SLOW DOWN")
+        st.write("Obstacle detected nearby. Simulated robot should slow down.")
+
+    else:
+        st.success("✅ SAFE TO MOVE")
+        st.write("No nearby obstacle in the simulated detection range.")
+
+    st.divider()
+
+    # Graph
+    st.subheader("📊 Live Obstacle Distance Graph")
+
+    if st.session_state.obstacle_history:
+
+        df = pd.DataFrame(
+            st.session_state.obstacle_history
+        )
+
+        st.line_chart(
+            df,
+            x="Time",
+            y="Distance",
+            color="#0284C7",
+            height=350
+        )
+
+    else:
+        st.info("Collecting obstacle detection data...")
+
+    st.divider()
+
+    # Controls
+    st.subheader("⚙️ Detection Controls")
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+        if st.button("▶️ Start Detection", use_container_width=True):
+            st.session_state.obstacle_running = True
+            st.session_state.obstacle_last_record = None
+
+    with c2:
+        if st.button("⏸️ Pause Detection", use_container_width=True):
+            st.session_state.obstacle_running = False
+
+    if st.session_state.obstacle_running:
+        st.success("Live obstacle simulation is running.")
+    else:
+        st.warning("Obstacle simulation is paused.")
+
+    st.caption(
+        "Distance updates every 3 seconds. "
+        "This is a software simulation, not a physical sensor reading."
     )
 
-    st.dataframe(
-        history,
-        use_container_width=True,
-        hide_index=True
-    )
 
-else:
-    st.info("Click SCAN FOR OBSTACLES to collect distance readings.")
-
-
-# Working information
-st.subheader("⚙️ Obstacle Detection Process")
-
-c4, c5 = st.columns(2)
-
-with c4:
-    st.markdown("""
-    <div class="obstacle-card">
-        <h3>📡 Distance Measurement</h3>
-        <p>Measures the simulated distance between
-        the robot and nearby obstacles.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-with c5:
-    st.markdown("""
-    <div class="obstacle-card">
-        <h3>🛑 Collision Prevention</h3>
-        <p>Demonstrates warning and automatic
-        stop logic when obstacles are nearby.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# Activity log
-st.subheader("📋 Detection Activity History")
-
-for log in st.session_state.obstacle_logs:
-    st.write("🔹 " + log)
-
-
-# Footer
-st.divider()
-
-st.markdown("""
-<div style="text-align:center; color:#718096;">
-    <h4>🤖 UNDERGROUND MONITORING ROBOT</h4>
-    <p>Obstacle Detection & Collision Prevention Module</p>
-    <p>Python | Streamlit | Robotics Simulation</p>
-</div>
-""", unsafe_allow_html=True)
+obstacle_live()
