@@ -1,99 +1,65 @@
 
 import streamlit as st
-import pandas as pd
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
-# Initialize robot simulation
+st.set_page_config(
+    page_title="Live Robot Control",
+    page_icon="🤖",
+    layout="wide"
+)
+
+# Initialize Robot State
 defaults = {
     "robot_x": 0,
     "robot_y": 0,
     "robot_battery": 100,
-    "robot_status": "Ready",
-    "robot_distance": 0,
-    "robot_moves": 0,
-    "robot_history": [{"Step": 0, "X": 0, "Y": 0}],
-    "robot_log": ["Robot system initialized."]
+    "robot_direction": "STOPPED",
+    "robot_status": "IDLE",
+    "robot_history": []
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
-        st.session_state[key] = value.copy() if isinstance(value, list) else value
+        st.session_state[key] = value
 
 
-# Robot movement function
-def move_robot(direction, dx, dy):
-
-    if st.session_state.robot_battery <= 0:
-        st.session_state.robot_status = "Battery Empty"
-        st.warning("Battery is empty. Reset simulation to continue.")
-        return
-
-    st.session_state.robot_x += dx
-    st.session_state.robot_y += dy
-    st.session_state.robot_battery = max(
-        0, st.session_state.robot_battery - 1
-    )
-    st.session_state.robot_distance += 1
-    st.session_state.robot_moves += 1
-    st.session_state.robot_status = "Moving " + direction
-
-    st.session_state.robot_history.append({
-        "Step": st.session_state.robot_moves,
-        "X": st.session_state.robot_x,
-        "Y": st.session_state.robot_y
-    })
-
-    st.session_state.robot_log.insert(
-        0, f"Step {st.session_state.robot_moves}: {direction}"
-    )
-
-    st.session_state.robot_history = st.session_state.robot_history[-30:]
-    st.session_state.robot_log = st.session_state.robot_log[:10]
-
-
-# Design
+# Blue Theme
 st.markdown("""
 <style>
 .stApp {
-    background-color: #f3f6fc;
+    background-color: #F4F9FF;
 }
-
-.hero {
-    background: linear-gradient(120deg, #081d38, #174c78, #087e87);
-    padding: 30px;
-    border-radius: 16px;
-    margin-bottom: 20px;
+.hero-header {
+    background: linear-gradient(110deg, #102D4D, #087E99);
+    padding: 35px 28px;
+    border-radius: 20px;
+    margin-bottom: 25px;
 }
-
-.hero h1 {
-    color: white;
-    font-size: 34px;
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
 }
-
-.hero p {
-    color: #dcecff;
-    font-size: 16px;
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
 }
-
-.robot-card {
+[data-testid="stMetric"] {
     background: white;
     padding: 20px;
-    border-radius: 14px;
-    border: 1px solid #dce5f0;
-    min-height: 110px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
 }
-
-.robot-card h3 {
-    color: #174c78;
-}
-
-.robot-card p {
-    color: #52647a;
-}
-
-.stButton button {
-    border-radius: 10px;
-    min-height: 48px;
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
     font-weight: bold;
+}
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+}
+h2, h3 {
+    color: #075985 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -101,157 +67,142 @@ st.markdown("""
 
 # Header
 st.markdown("""
-<div class="hero">
-    <h1>🤖 ROBOT CONTROL CENTER</h1>
-    <p>Underground Remote Robot Navigation System</p>
-    <p>Movement Control | Position Tracking | Robot Status</p>
+<div class="hero-header">
+    <h1>🤖 LIVE ROBOT CONTROL</h1>
+    <p>Underground Robot Navigation & Control System</p>
+    <p>Remote Movement Simulation & Battery Monitoring</p>
 </div>
 """, unsafe_allow_html=True)
 
-st.info("🧪 SIMULATION MODE - Commands are simulated. No physical robot is connected.")
 
+@st.fragment(run_every="1s")
+def robot_live():
 
-# System overview
-st.subheader("📊 Robot System Overview")
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-c1, c2, c3, c4 = st.columns(4)
-
-with c1:
-    st.metric("🔋 Battery", f"{st.session_state.robot_battery}%")
-
-with c2:
-    st.metric("📍 X Position", st.session_state.robot_x)
-
-with c3:
-    st.metric("📍 Y Position", st.session_state.robot_y)
-
-with c4:
-    st.metric("🛣️ Distance", f"{st.session_state.robot_distance} units")
-
-st.progress(st.session_state.robot_battery / 100)
-
-# Robot status
-st.subheader("⚙️ Robot Status")
-
-if st.session_state.robot_battery <= 0:
-    st.error("🔴 Battery Empty")
-elif st.session_state.robot_status == "Stopped":
-    st.warning("🟡 Robot Stopped")
-elif st.session_state.robot_status == "Ready":
-    st.success("🟢 Robot Ready")
-else:
-    st.info(f"🔵 {st.session_state.robot_status}")
-
-# Robot movement
-st.divider()
-st.subheader("🎮 Remote Movement Control")
-
-st.markdown("""
-<div class="robot-card">
-<h3>🕹️ Navigation Controller</h3>
-<p>Use the direction buttons to control the simulated robot movement.</p>
-</div>
-""", unsafe_allow_html=True)
-
-st.write("")
-
-# Direction buttons
-left_space, control, right_space = st.columns([1, 2, 1])
-
-with control:
-    _, forward, _ = st.columns([1, 2, 1])
-
-    with forward:
-        if st.button("⬆️ FORWARD", use_container_width=True):
-            move_robot("Forward", 0, 1)
-
-    left, stop, right = st.columns(3)
-
-    with left:
-        if st.button("⬅️ LEFT", use_container_width=True):
-            move_robot("Left", -1, 0)
-
-    with stop:
-        if st.button("🛑 STOP", use_container_width=True):
-            st.session_state.robot_status = "Stopped"
-            st.session_state.robot_log.insert(0, "Robot stopped.")
-            st.session_state.robot_log = st.session_state.robot_log[:10]
-
-    with right:
-        if st.button("➡️ RIGHT", use_container_width=True):
-            move_robot("Right", 1, 0)
-
-    _, backward, _ = st.columns([1, 2, 1])
-
-    with backward:
-        if st.button("⬇️ BACKWARD", use_container_width=True):
-            move_robot("Backward", 0, -1)
-
-# Reset
-st.write("")
-
-r1, r2 = st.columns(2)
-
-with r1:
-    if st.button("🔄 RESET ROBOT", use_container_width=True):
-        st.session_state.robot_x = 0
-        st.session_state.robot_y = 0
-        st.session_state.robot_battery = 100
-        st.session_state.robot_status = "Ready"
-        st.session_state.robot_distance = 0
-        st.session_state.robot_moves = 0
-        st.session_state.robot_history = [
-            {"Step": 0, "X": 0, "Y": 0}
-        ]
-        st.session_state.robot_log = ["Robot simulation reset."]
-        st.rerun()
-
-with r2:
-    if st.button("🛑 EMERGENCY STOP", type="primary",
-                 use_container_width=True):
-        st.session_state.robot_status = "Stopped"
-        st.session_state.robot_log.insert(0, "Emergency stop activated.")
-        st.session_state.robot_log = st.session_state.robot_log[:10]
-        st.rerun()
-
-# Position tracking
-st.divider()
-st.subheader("📍 Robot Position Tracking")
-
-p1, p2 = st.columns(2)
-
-with p1:
-    st.metric(
-        "Current Coordinates",
-        f"({st.session_state.robot_x}, {st.session_state.robot_y})"
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
-with p2:
-    st.metric("Total Movements", st.session_state.robot_moves)
+    st.divider()
 
-history = pd.DataFrame(st.session_state.robot_history)
+    # Robot Metrics
+    col1, col2, col3 = st.columns(3)
 
-st.line_chart(
-    history.set_index("Step")[["X", "Y"]],
-    height=300
-)
+    with col1:
+        st.metric(
+            "🔋 Battery Level",
+            f"{st.session_state.robot_battery}%"
+        )
 
-st.caption("Simulated robot coordinate history.")
+    with col2:
+        st.metric(
+            "📍 X Position",
+            st.session_state.robot_x
+        )
 
-# Activity log
-st.subheader("📋 Robot Activity History")
+    with col3:
+        st.metric(
+            "📍 Y Position",
+            st.session_state.robot_y
+        )
 
-for event in st.session_state.robot_log:
-    st.write("🔹 " + event)
+    if st.session_state.robot_battery <= 0:
+        st.error("🔋 Battery Empty! Robot movement disabled.")
+        st.session_state.robot_status = "LOW BATTERY"
 
-# Footer
-st.divider()
+    st.divider()
 
-st.markdown("""
-<div style="text-align:center; color:#718096;">
-<h4>🤖 UNDERGROUND MONITORING ROBOT</h4>
-<p>Remote Robot Control Module</p>
-<p>Python | Streamlit | Robotics Simulation</p>
-</div>
-""", unsafe_allow_html=True)
+    # Direction Controls
+    st.subheader("🎮 Robot Direction Control")
 
+    c1, c2, c3 = st.columns(3)
+
+    with c2:
+        if st.button("⬆️ FORWARD", use_container_width=True):
+            if st.session_state.robot_battery > 0:
+                st.session_state.robot_y += 1
+                st.session_state.robot_direction = "FORWARD"
+                st.session_state.robot_status = "MOVING"
+                st.session_state.robot_battery = max(
+                    0, st.session_state.robot_battery - 1
+                )
+                st.session_state.robot_history.append(
+                    f"{now.strftime('%I:%M:%S %p')} - FORWARD"
+                )
+
+    c1, c2, c3 = st.columns(3)
+
+    with c1:
+        if st.button("⬅️ LEFT", use_container_width=True):
+            if st.session_state.robot_battery > 0:
+                st.session_state.robot_x -= 1
+                st.session_state.robot_direction = "LEFT"
+                st.session_state.robot_status = "MOVING"
+                st.session_state.robot_battery = max(
+                    0, st.session_state.robot_battery - 1
+                )
+                st.session_state.robot_history.append(
+                    f"{now.strftime('%I:%M:%S %p')} - LEFT"
+                )
+
+    with c2:
+        if st.button("🛑 STOP", use_container_width=True):
+            st.session_state.robot_direction = "STOPPED"
+            st.session_state.robot_status = "STOPPED"
+
+    with c3:
+        if st.button("➡️ RIGHT", use_container_width=True):
+            if st.session_state.robot_battery > 0:
+                st.session_state.robot_x += 1
+                st.session_state.robot_direction = "RIGHT"
+                st.session_state.robot_status = "MOVING"
+                st.session_state.robot_battery = max(
+                    0, st.session_state.robot_battery - 1
+                )
+                st.session_state.robot_history.append(
+                    f"{now.strftime('%I:%M:%S %p')} - RIGHT"
+                )
+
+    c1, c2, c3 = st.columns(3)
+
+    with c2:
+        if st.button("⬇️ BACKWARD", use_container_width=True):
+            if st.session_state.robot_battery > 0:
+                st.session_state.robot_y -= 1
+                st.session_state.robot_direction = "BACKWARD"
+                st.session_state.robot_status = "MOVING"
+                st.session_state.robot_battery = max(
+                    0, st.session_state.robot_battery - 1
+                )
+                st.session_state.robot_history.append(
+                    f"{now.strftime('%I:%M:%S %p')} - BACKWARD"
+                )
+
+    st.divider()
+
+    # Current Status
+    st.subheader("📡 Robot Live Status")
+
+    st.write("Direction:", st.session_state.robot_direction)
+    st.write("Robot Status:", st.session_state.robot_status)
+
+    st.progress(st.session_state.robot_battery / 100)
+
+    # Movement History
+    st.subheader("📋 Movement History")
+
+    if st.session_state.robot_history:
+        for item in reversed(st.session_state.robot_history[-10:]):
+            st.write("•", item)
+    else:
+        st.info("No robot movement recorded yet.")
+
+    st.caption(
+        "Robot controls are simulated in software. "
+        "No physical robot or motors are connected."
+    )
+
+
+robot_live()
