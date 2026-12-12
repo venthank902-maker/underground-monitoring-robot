@@ -1,8 +1,9 @@
 
 import streamlit as st
 import pandas as pd
-import random
 from datetime import datetime
+from zoneinfo import ZoneInfo
+from sensors import get_sensor_data
 
 st.set_page_config(
     page_title="Live Humidity Monitoring",
@@ -10,98 +11,135 @@ st.set_page_config(
     layout="wide"
 )
 
-if "live_humidity" not in st.session_state:
-    st.session_state.live_humidity = 60.0
-
+# Initialize History
 if "humidity_history" not in st.session_state:
     st.session_state.humidity_history = []
 
-if "humidity_running" not in st.session_state:
-    st.session_state.humidity_running = False
+if "humidity_last_record" not in st.session_state:
+    st.session_state.humidity_last_record = None
 
+
+# Blue Theme
 st.markdown("""
 <style>
-.stApp {background-color:#f3f6fc;}
-.hero {
-    background:linear-gradient(120deg,#09203f,#176b87,#08a6a6);
-    padding:28px;
-    border-radius:16px;
+.stApp {
+    background-color: #F4F9FF;
 }
-.hero h1 {color:white;}
-.hero p {color:#e0f5ff;}
+
+.hero-header {
+    background: linear-gradient(
+        110deg,
+        #102D4D 0%,
+        #087E99 100%
+    );
+    padding: 35px 28px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(0, 60, 100, 0.18);
+}
+
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+    margin: 0 0 18px 0;
+}
+
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
+    margin: 12px 0;
+}
+
+[data-testid="stMetric"] {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
+    box-shadow: 0 4px 12px rgba(0, 80, 150, 0.08);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
+    font-weight: bold;
+}
+
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+    font-weight: bold;
+}
+
+h2, h3 {
+    color: #075985 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
+
+# Header
 st.markdown("""
-<div class="hero">
-<h1>💧 LIVE HUMIDITY MONITORING</h1>
-<p>Underground Moisture & Environmental Monitoring System</p>
-<p>Automatic Humidity Simulation & Safety Alerts</p>
+<div class="hero-header">
+    <h1>💧 LIVE HUMIDITY MONITORING</h1>
+    <p>Underground Moisture & Environmental Monitoring System</p>
+    <p>Automatic Humidity Simulation & Safety Alerts</p>
 </div>
 """, unsafe_allow_html=True)
 
-st.info("🧪 SIMULATION MODE - No physical humidity sensor connected.")
 
-a, b = st.columns(2)
+st.caption("Underground Monitoring Robot | Live Simulation")
 
-with a:
-    if st.button("▶️ START LIVE MONITORING",
-                 use_container_width=True):
-        st.session_state.humidity_running = True
 
-with b:
-    if st.button("⏹️ STOP MONITORING",
-                 use_container_width=True):
-        st.session_state.humidity_running = False
+# Live Monitoring
+@st.fragment(run_every="1s")
+def humidity_live():
 
-@st.fragment(run_every="5s")
-def live_humidity():
+    temperature, humidity, gas = get_sensor_data()
 
-    if st.session_state.humidity_running:
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-        change = random.uniform(-2, 2)
-
-        st.session_state.live_humidity = round(
-            max(20, min(95,
-                st.session_state.live_humidity + change)), 1
-        )
-
+    # Save graph data every 5 seconds
+    if (
+        st.session_state.humidity_last_record is None
+        or (now - st.session_state.humidity_last_record).total_seconds() >= 5
+    ):
         st.session_state.humidity_history.append({
-            "Time": datetime.now().strftime("%H:%M:%S"),
-            "Humidity": st.session_state.live_humidity
+            "Time": now.strftime("%I:%M:%S %p"),
+            "Humidity": humidity
         })
 
         st.session_state.humidity_history = (
             st.session_state.humidity_history[-30:]
         )
 
-    humidity = st.session_state.live_humidity
+        st.session_state.humidity_last_record = now
 
-    st.subheader("📊 Live Humidity Overview")
+    # Live Date and Time
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')}  |  🕒 {now.strftime('%I:%M:%S %p')} IST"
+    )
 
-    c1, c2, c3 = st.columns(3)
+    st.divider()
 
-    with c1:
-        st.metric("💧 Humidity", f"{humidity}%")
+    # Humidity and Status
+    col1, col2 = st.columns(2)
 
-    with c2:
-        st.metric("🎯 Safety Threshold", "80%")
-
-    with c3:
+    with col1:
         st.metric(
-            "⚙️ Status",
-            "HIGH" if humidity > 80 else "NORMAL"
+            "💧 Current Humidity",
+            f"{humidity} %"
         )
 
-    if humidity > 80:
-        st.error("🚨 HIGH HUMIDITY ALERT!")
-    else:
-        st.success("✅ Humidity within configured limit.")
+    with col2:
+        if humidity > 80:
+            st.error("🚨 HIGH HUMIDITY")
+        else:
+            st.success("✅ NORMAL HUMIDITY")
 
-    st.subheader("💧 Humidity Level")
-    st.progress(min(max(humidity / 100, 0.0), 1.0))
+    st.divider()
 
-    st.subheader("📈 Live Humidity Graph")
+    # Graph
+    st.subheader("📊 Live Humidity Graph")
 
     if st.session_state.humidity_history:
 
@@ -111,16 +149,23 @@ def live_humidity():
 
         st.line_chart(
             df.set_index("Time"),
-            height=350
+            y="Humidity",
+            color="#0284C7"
         )
+
+    # Alert Information
+    if humidity > 80:
+        st.error("⚠️ Warning! Humidity exceeds the safe limit.")
+
     else:
-        st.info("Start monitoring to view live graph.")
+        st.info(
+            "Humidity is within the normal range."
+        )
 
     st.caption(
-        "Values are simulated. Updates every 5 seconds while monitoring is active."
+        "Humidity updates every 5 seconds. "
+        "This is a software simulation, not a physical sensor reading."
     )
 
-live_humidity()
 
-st.divider()
-st.caption("UNDERGROUND MONITORING ROBOT | Humidity Simulation")
+humidity_live()
