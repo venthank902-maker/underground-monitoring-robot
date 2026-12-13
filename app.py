@@ -370,7 +370,8 @@ navigation = st.navigation(
         risk,
         anomaly,
         gas_prediction,
-        history
+        history,
+        trend
     ],
     position="hidden"
 )
@@ -443,6 +444,11 @@ with st.sidebar:
         label="Sensor History",
         icon="📊"
     )
+    st.page_link(
+    trend,
+    label="AI Sensor Trend Analysis",
+    icon="📈"
+)
 
     st.markdown("---")
 
