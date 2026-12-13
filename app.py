@@ -362,6 +362,12 @@ trend = st.Page(
     icon="📈"
 )
 
+smart_navigation = st.Page(
+    "pages/12_AI_Smart_Navigation.py",
+    title="AI Smart Navigation",
+    icon="🧭"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -377,7 +383,8 @@ navigation = st.navigation(
         anomaly,
         gas_prediction,
         history,
-        trend
+        trend,
+        smart navigation
     ],
     position="hidden"
 )
@@ -428,6 +435,12 @@ with st.sidebar:
 
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
+
+    st.page_link(
+    smart_navigation,
+    label="AI Smart Navigation",
+    icon="🧭"
+)
 
     # AI Features
     st.markdown(
