@@ -21,17 +21,16 @@ if "username" not in st.session_state:
 st.markdown("""
 <style>
 
-/* Main background */
 .stApp {
     background: #f4f7fc;
 }
 
-/* Sidebar background */
+/* Sidebar */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101d38, #172d50);
 }
 
-/* Sidebar category headings */
+/* Category headings */
 .sidebar-heading {
     color: #9bb9df !important;
     font-size: 11px !important;
@@ -48,20 +47,12 @@ section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {
     border-radius: 8px;
     padding: 7px 9px;
     margin-bottom: 3px;
-    color: #ffffff !important;
+    color: white !important;
     font-size: 14px !important;
 }
 
-/* Sidebar link hover */
 section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {
     background: #24446e;
-    color: #ffffff !important;
-}
-
-/* Sidebar link text */
-section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
-    color: #ffffff !important;
-    font-size: 14px !important;
 }
 
 /* Main headings */
@@ -69,7 +60,7 @@ h1, h2, h3 {
     color: #123d70;
 }
 
-/* Input fields */
+/* Inputs */
 .stTextInput input {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
@@ -134,15 +125,15 @@ h1, h2, h3 {
     font-size: 13px;
 }
 
-/* Sidebar user profile */
+/* User profile */
 .user-profile {
-    color: #ffffff !important;
+    color: white !important;
     font-size: 14px;
     font-weight: 600;
     padding: 12px 5px;
 }
 
-/* Custom system status */
+/* System status */
 .system-status {
     background: #dcfce7;
     border: 1px solid #86efac;
@@ -157,15 +148,6 @@ h1, h2, h3 {
 
 .system-status span {
     color: #166534 !important;
-}
-
-/* Logout button */
-section[data-testid="stSidebar"] .stButton button {
-    background: linear-gradient(90deg, #1269e8, #08a5d8);
-    color: white !important;
-    border-radius: 9px;
-    border: none;
-    font-weight: 600;
 }
 
 </style>
@@ -296,7 +278,6 @@ def login_page():
 
                     st.session_state.logged_in = True
                     st.session_state.username = username
-
                     st.rerun()
 
                 else:
@@ -374,6 +355,13 @@ gas_prediction = st.Page(
     icon="📈"
 )
 
+# NEW: SENSOR HISTORY PAGE
+history = st.Page(
+    "pages/10_Sensor_History.py",
+    title="Sensor History",
+    icon="📊"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -387,7 +375,8 @@ navigation = st.navigation(
         obstacle,
         risk,
         anomaly,
-        gas_prediction
+        gas_prediction,
+        history
     ],
     position="hidden"
 )
@@ -403,7 +392,6 @@ if not st.session_state.logged_in:
 # ---------------- CUSTOM SIDEBAR ----------------
 with st.sidebar:
 
-    # Project Logo
     st.markdown("""
     <div style="text-align:center;padding:10px 5px 20px;">
         <div style="font-size:60px;">🤖</div>
@@ -417,10 +405,10 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-    # Home
+    # HOME
     st.page_link(home, label="Home", icon="🏠")
 
-    # Environmental Monitoring
+    # ENVIRONMENTAL MONITORING
     st.markdown(
         '<div class="sidebar-heading">Environmental Monitoring</div>',
         unsafe_allow_html=True
@@ -431,7 +419,7 @@ with st.sidebar:
     st.page_link(gas, label="Gas", icon="🔥")
     st.page_link(alert, label="Alert", icon="🚨")
 
-    # Robot Operations
+    # ROBOT OPERATIONS
     st.markdown(
         '<div class="sidebar-heading">Robot Operations</div>',
         unsafe_allow_html=True
@@ -440,7 +428,7 @@ with st.sidebar:
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
 
-    # AI Features
+    # AI FEATURES
     st.markdown(
         '<div class="sidebar-heading">AI Features</div>',
         unsafe_allow_html=True
@@ -450,7 +438,15 @@ with st.sidebar:
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
 
-    # User Profile
+    # DATA ANALYTICS - NEW
+    st.markdown(
+        '<div class="sidebar-heading">Data Analytics</div>',
+        unsafe_allow_html=True
+    )
+
+    st.page_link(history, label="Sensor History", icon="📊")
+
+    # USER PROFILE
     st.markdown("---")
 
     st.markdown(
@@ -458,14 +454,14 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-    # System Status
+    # SYSTEM STATUS
     st.markdown("""
     <div class="system-status">
         🟢 <span>System Online</span>
     </div>
     """, unsafe_allow_html=True)
 
-    # Logout
+    # LOGOUT
     if st.button("🚪 Logout", use_container_width=True):
 
         st.session_state.logged_in = False
