@@ -1,10 +1,11 @@
 
 import streamlit as st
 import pandas as pd
-from datetime import datetime, timedelta
+from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
 
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
     page_title="Sensor History",
     page_icon="📊",
@@ -87,7 +88,7 @@ st.caption(
 
 st.info(
     "This page records simulated sensor values every 5 seconds "
-    while this page is active."
+    "while this page is active."
 )
 
 
