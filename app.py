@@ -356,6 +356,12 @@ history = st.Page(
     icon="📊"
 )
 
+trend = st.Page(
+    "pages/11_AI_Sensor_Trend_Analysis.py",
+    title="AI Sensor Trend Analysis",
+    icon="📈"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
