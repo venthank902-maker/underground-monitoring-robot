@@ -435,6 +435,16 @@ with st.sidebar:
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.rerun()
+        st.markdown(
+    '<div class="sidebar-heading">Data Analytics</div>',
+    unsafe_allow_html=True
+)
+
+st.page_link(
+    history,
+    label="Sensor History",
+    icon="📊"
+)
 
 
 # ---------------- RUN SELECTED PAGE ----------------
