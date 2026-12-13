@@ -127,6 +127,23 @@ h1, h2, h3 {
 </style>
 """, unsafe_allow_html=True)
 
+/* Sidebar category headings */
+section[data-testid="stSidebar"] [data-testid="stSidebarNavSectionHeader"] {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding-top: 8px !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 2px !important;
+}
+
+/* Sidebar subtopic spacing */
+section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
+    font-size: 14px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+}
+
+
 
 # ---------------- LOGIN PAGE ----------------
 def login_page():
