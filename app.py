@@ -359,7 +359,8 @@ navigation = st.navigation(
         obstacle,
         risk,
         anomaly,
-        gas_prediction
+        gas_prediction,
+        history
     ],
     position="hidden"
 )
