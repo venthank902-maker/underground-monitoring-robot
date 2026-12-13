@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 # ---------------- PAGE CONFIG ----------------
@@ -29,8 +30,6 @@ section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101d38, #172d50);
 }
 
-/* Sidebar text */
-
 /* Sidebar normal text */
 section[data-testid="stSidebar"]
 [data-testid="stMarkdownContainer"] p {
@@ -49,7 +48,6 @@ section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     color: #166534 !important;
     font-weight: 600 !important;
 }
-
 
 /* Custom category headings */
 .sidebar-heading {
@@ -339,6 +337,7 @@ gas_prediction = st.Page(
     title="AI Gas Prediction",
     icon="📈"
 )
+
 history = st.Page(
     "pages/10_Sensor_History.py",
     title="Sensor History",
@@ -421,6 +420,18 @@ with st.sidebar:
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
 
+    # Data Analytics
+    st.markdown(
+        '<div class="sidebar-heading">Data Analytics</div>',
+        unsafe_allow_html=True
+    )
+
+    st.page_link(
+        history,
+        label="Sensor History",
+        icon="📊"
+    )
+
     st.markdown("---")
 
     st.markdown(
@@ -434,16 +445,6 @@ with st.sidebar:
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.rerun()
-        st.markdown(
-    '<div class="sidebar-heading">Data Analytics</div>',
-    unsafe_allow_html=True
-)
-
-st.page_link(
-    history,
-    label="Sensor History",
-    icon="📊"
-)
 
 
 # ---------------- RUN SELECTED PAGE ----------------
