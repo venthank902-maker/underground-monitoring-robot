@@ -31,10 +31,26 @@ section[data-testid="stSidebar"] {
 }
 
 /* Sidebar text */
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span {
-    color: white;
+
+/* Sidebar normal text */
+section[data-testid="stSidebar"]
+[data-testid="stMarkdownContainer"] p {
+    color: white !important;
 }
+
+/* System Online box */
+section[data-testid="stSidebar"] [data-testid="stAlert"] {
+    background: #dcfce7 !important;
+    border: 1px solid #86efac !important;
+    border-radius: 10px !important;
+}
+
+/* System Online text */
+section[data-testid="stSidebar"] [data-testid="stAlert"] p {
+    color: #166534 !important;
+    font-weight: 600 !important;
+}
+
 
 /* Custom category headings */
 .sidebar-heading {
