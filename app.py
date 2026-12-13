@@ -24,6 +24,18 @@ st.markdown("""
 .stApp {
     background: #f4f7fc;
 }
+/* Keep Sidebar Title Colors Same on All Pages */
+section[data-testid="stSidebar"] h2 {
+    color: #ffffff !important;
+}
+
+section[data-testid="stSidebar"] h2 span {
+    color: #20c9ef !important;
+}
+
+section[data-testid="stSidebar"] p {
+    color: #a9c5e8 !important;
+}
 
 /* Sidebar background */
 section[data-testid="stSidebar"] {
