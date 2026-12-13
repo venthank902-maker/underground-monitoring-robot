@@ -37,11 +37,16 @@ st.markdown("""
     font-size: 28px;
     font-weight: bold;
 }
+
+.section-heading {
+    color: #123d70;
+    font-weight: bold;
+}
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- SESSION HISTORY ----------------
+# ---------------- SESSION STATE ----------------
 if "sensor_history" not in st.session_state:
     st.session_state.sensor_history = []
 
@@ -52,13 +57,13 @@ if "last_history_time" not in st.session_state:
 # ---------------- DATA COLLECTION ----------------
 def collect_sensor_data():
 
-    data = get_sensor_data()
+    # sensors.py returns a tuple:
+    # temperature, humidity, gas_level
+    temperature, humidity, gas = get_sensor_data()
 
-    temperature = data["temperature"]
-    humidity = data["humidity"]
-    gas = data["gas"]
-
-    current_time = datetime.now(ZoneInfo("Asia/Kolkata"))
+    current_time = datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    )
 
     last_time = st.session_state.last_history_time
 
@@ -68,7 +73,9 @@ def collect_sensor_data():
     ):
 
         record = {
-            "Time": current_time.strftime("%d-%m-%Y %I:%M:%S %p"),
+            "Time": current_time.strftime(
+                "%d-%m-%Y %I:%M:%S %p"
+            ),
             "Temperature": temperature,
             "Humidity": humidity,
             "Gas": gas
@@ -92,7 +99,7 @@ st.info(
 )
 
 
-# ---------------- LIVE COLLECTION ----------------
+# ---------------- LIVE DASHBOARD ----------------
 @st.fragment(run_every="5s")
 def history_dashboard():
 
@@ -117,7 +124,9 @@ def history_dashboard():
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-title">🌡️ Temperature</div>
-            <div class="metric-value">{latest['Temperature']} °C</div>
+            <div class="metric-value">
+                {latest['Temperature']} °C
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -125,7 +134,9 @@ def history_dashboard():
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-title">💧 Humidity</div>
-            <div class="metric-value">{latest['Humidity']} %</div>
+            <div class="metric-value">
+                {latest['Humidity']} %
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -133,9 +144,36 @@ def history_dashboard():
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-title">🔥 Gas Level</div>
-            <div class="metric-value">{latest['Gas']}</div>
+            <div class="metric-value">
+                {latest['Gas']}
+            </div>
         </div>
         """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # ---------------- SUMMARY ----------------
+    st.subheader("📌 Sensor Summary")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Average Temperature",
+            f"{df['Temperature'].mean():.1f} °C"
+        )
+
+    with col2:
+        st.metric(
+            "Average Humidity",
+            f"{df['Humidity'].mean():.1f} %"
+        )
+
+    with col3:
+        st.metric(
+            "Average Gas Level",
+            f"{df['Gas'].mean():.1f}"
+        )
 
     st.markdown("---")
 
@@ -143,9 +181,9 @@ def history_dashboard():
     st.subheader("📈 Sensor History Graphs")
 
     tab1, tab2, tab3 = st.tabs([
-        "Temperature",
-        "Humidity",
-        "Gas"
+        "🌡️ Temperature",
+        "💧 Humidity",
+        "🔥 Gas"
     ])
 
     with tab1:
@@ -178,7 +216,9 @@ def history_dashboard():
     )
 
     # ---------------- DOWNLOAD CSV ----------------
-    csv_data = df.to_csv(index=False).encode("utf-8")
+    csv_data = df.to_csv(
+        index=False
+    ).encode("utf-8")
 
     st.download_button(
         label="📥 Download Sensor History CSV",
@@ -193,13 +233,17 @@ def history_dashboard():
     )
 
 
+# Run dashboard
 history_dashboard()
 
 
 # ---------------- CLEAR HISTORY ----------------
 st.markdown("---")
 
-if st.button("🗑️ Clear History"):
+if st.button(
+    "🗑️ Clear History",
+    use_container_width=True
+):
 
     st.session_state.sensor_history = []
     st.session_state.last_history_time = None
