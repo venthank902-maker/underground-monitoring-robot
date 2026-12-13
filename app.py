@@ -1,214 +1,392 @@
+
 import streamlit as st
 
-st.set_page_config(page_title="Underground Monitoring Robot")
+# ---------------- PAGE CONFIG ----------------
+st.set_page_config(
+    page_title="Underground Monitoring Robot",
+    page_icon="🤖",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
-# Login
+# ---------------- SESSION STATE ----------------
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
-if not st.session_state.logged_in:
-    st.title("🔐 Underground Robot Login")
-    username = st.text_input("Enter Username")
-    password = st.text_input("Enter Password", type="password")
+if "username" not in st.session_state:
+    st.session_state.username = ""
 
-    if st.button("Login"):
-        if username == "admin" and password == "robot123":
-            st.session_state.logged_in = True
-            st.rerun()
-        else:
-            st.error("Invalid Username or Password")
-    st.stop()
 
-# Home Page
+# ---------------- CUSTOM CSS ----------------
+st.markdown("""
+<style>
 
-def home():
+/* Main background */
+.stApp {
+    background: #f4f7fc;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #101d38, #172d50);
+}
+
+section[data-testid="stSidebar"] * {
+    color: white;
+}
+
+/* Sidebar navigation */
+section[data-testid="stSidebar"] [data-testid="stSidebarNav"] {
+    padding-top: 15px;
+}
+
+section[data-testid="stSidebar"] [aria-current="page"] {
+    background: #1677e8;
+    border-radius: 10px;
+}
+
+/* Main headings */
+h1, h2, h3 {
+    color: #123d70;
+}
+
+/* Input fields */
+.stTextInput input {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 12px;
+}
+
+/* Buttons */
+.stButton button,
+.stFormSubmitButton button {
+    background: linear-gradient(90deg, #1269e8, #08a5d8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: bold;
+    width: 100%;
+}
+
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background: #0955bd;
+    color: white;
+}
+
+/* Login card */
+.login-card {
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(20, 50, 90, 0.10);
+    min-height: 430px;
+}
+
+/* Hero section */
+.hero {
+    background: linear-gradient(135deg, #10264a, #087eaa);
+    color: white;
+    padding: 45px 25px;
+    border-radius: 18px;
+    min-height: 430px;
+    text-align: center;
+}
+
+.hero h1 {
+    color: white;
+    font-size: 34px;
+}
+
+.hero p {
+    color: #e0f2fe;
+    font-size: 17px;
+}
+
+/* Feature cards */
+.feature-card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    border: 1px solid #e1eaf5;
+    box-shadow: 0 3px 12px rgba(20, 50, 90, 0.06);
+    min-height: 130px;
+}
+
+.feature-card h3 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    color: #52647c;
+    font-size: 14px;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------- LOGIN PAGE ----------------
+def login_page():
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    left, right = st.columns([1, 1.1], gap="large")
+
+    with left:
+        st.markdown("""
+        <div class="hero">
+            <div style="font-size:100px;">🤖</div>
+            <h1>Underground<br>Monitoring Robot</h1>
+            <h3 style="color:#38d9ff;">
+                Monitor • Analyze • Stay Safe
+            </h3>
+            <hr style="border-color:#5a789c;">
+            <p>
+                A software-based underground environmental
+                monitoring and robotic control simulation.
+            </p>
+            <br>
+            <div style="font-size:35px;">🌡️ 💧 🔥 🚨</div>
+            <p>Smart Monitoring | AI Analysis | Robot Simulation</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with right:
+        st.markdown("""
+        <div class="login-card">
+            <h1 style="text-align:center;">
+                🔐 Welcome Back
+            </h1>
+            <p style="text-align:center;color:#64748b;">
+                Login to access the monitoring system
+            </p>
+        """, unsafe_allow_html=True)
+
+        with st.form("login_form"):
+
+            username = st.text_input(
+                "Username",
+                placeholder="Enter your username"
+            )
+
+            password = st.text_input(
+                "Password",
+                type="password",
+                placeholder="Enter your password"
+            )
+
+            login_button = st.form_submit_button(
+                "🔑 Login"
+            )
+
+            if login_button:
+
+                if username == "admin" and password == "robot123":
+
+                    st.session_state.logged_in = True
+                    st.session_state.username = username
+
+                    st.success("Login successful!")
+                    st.rerun()
+
+                else:
+                    st.error("Invalid username or password.")
+
+        st.markdown("""
+            <hr>
+            <p style="text-align:center;color:#64748b;">
+                Underground Monitoring Robot Project
+            </p>
+            </div>
+        """, unsafe_allow_html=True)
+
+
+# ---------------- HOME DASHBOARD ----------------
+def home_page():
 
     st.markdown("""
-    <style>
-    .main {
-        background-color: #f4f7fc;
-    }
-    .hero {
-        background: linear-gradient(120deg, #071a36, #123d70, #087e8b);
-        padding: 40px;
-        border-radius: 18px;
-        color: white;
-    }
-    .hero h1 {
-        color: white;
-        font-size: 36px;
-    }
-    .hero p {
-        color: #e0edf7;
-        font-size: 17px;
-    }
-    .feature {
-        background: white;
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid #dce5f0;
-        min-height: 145px;
-    }
-    .feature h3 {
-        color: #123d70;
-    }
-    .feature p {
-        color: #52647a;
-    }
-    </style>
+    <h1>🏠 Underground Monitoring Dashboard</h1>
+    <p style="color:#64748b;font-size:17px;">
+        Welcome to the Underground Environmental Monitoring System
+    </p>
     """, unsafe_allow_html=True)
 
-    # Welcome Banner
-    st.markdown("""
-    <div class="hero">
-        <h1>🤖 UNDERGROUND MONITORING ROBOT</h1>
-        <p>Smart Environmental Monitoring & Remote Robot Control System</p>
-        <hr>
-        <p>
-        An intelligent Python-based system for underground
-        environmental monitoring, safety alerts and robotic control.
+    st.markdown(f"""
+    <div style="
+        background:linear-gradient(100deg,#123d70,#087eaa);
+        padding:30px;
+        border-radius:16px;
+        color:white;
+        margin-bottom:25px;">
+        <h2 style="color:white;">
+            Welcome, {st.session_state.username}! 👋
+        </h2>
+        <p style="color:#e0f2fe;font-size:16px;">
+            Monitor underground environmental conditions,
+            simulate robot operations and analyze data using AI.
         </p>
     </div>
     """, unsafe_allow_html=True)
 
-    st.write("")
-    st.info("🧪 DEMO MODE | Simulated Sensor Data - No Real Hardware Connected")
+    col1, col2, col3, col4 = st.columns(4)
 
-    # Overview
-    st.subheader("📊 System Overview")
+    cards = [
+        ("🌡️", "Environmental Monitoring",
+         "Temperature, Humidity and Gas monitoring"),
+        ("🚨", "Smart Alerts",
+         "Monitor simulated warning conditions"),
+        ("🤖", "Robot Operations",
+         "Control and simulate robot movement"),
+        ("🧠", "AI Analysis",
+         "Risk prediction and anomaly detection")
+    ]
 
-    c1, c2, c3 = st.columns(3)
+    for column, card in zip(
+        [col1, col2, col3, col4], cards
+    ):
+        with column:
+            st.markdown(f"""
+            <div class="feature-card">
+                <div style="font-size:35px;">{card[0]}</div>
+                <h3>{card[1]}</h3>
+                <p>{card[2]}</p>
+            </div>
+            """, unsafe_allow_html=True)
 
-    with c1:
-        st.markdown("""
-        <div class="feature">
-        <h3>🌡️ Temperature</h3>
-        <p>Monitor underground temperature conditions.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
 
-    with c2:
-        st.markdown("""
-        <div class="feature">
-        <h3>💧 Humidity</h3>
-        <p>Track environmental moisture levels.</p>
-        </div>
-        """, unsafe_allow_html=True)
+    st.subheader("⚙️ System Overview")
 
-    with c3:
-        st.markdown("""
-        <div class="feature">
-        <h3>🌫️ Gas Detection</h3>
-        <p>Monitor gas levels and safety conditions.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.write("")
-    st.subheader("⚙️ Robot Features")
-
-    c4, c5, c6 = st.columns(3)
-
-    with c4:
-        st.markdown("""
-        <div class="feature">
-        <h3>🚨 Alert System</h3>
-        <p>Generate warnings when readings exceed safety limits.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c5:
-        st.markdown("""
-        <div class="feature">
-        <h3>🤖 Robot Control</h3>
-        <p>Access the robot movement control interface.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c6:
-        st.markdown("""
-        <div class="feature">
-        <h3>🚧 Obstacle Detection</h3>
-        <p>Demonstrate obstacle detection through simulation.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.write("")
-    st.subheader("🔄 Working Process")
+    st.info(
+        "This project demonstrates environmental monitoring "
+        "and robot operations using simulated data. "
+        "It does not use physical sensors or a real robot."
+    )
 
     st.markdown("""
-    **01. Environmental Monitoring**
+    ### 📌 Project Modules
 
-    Collect temperature, humidity and gas readings.
-
-    **02. Data Processing**
-
-    Process environmental readings using Python.
-
-    **03. Safety Analysis**
-
-    Compare readings with configured safety thresholds.
-
-    **04. Alert Generation**
-
-    Display warnings when abnormal conditions are detected.
-
-    **05. Robot Control**
-
-    Access robot movement and obstacle detection modules.
+    - Environmental Monitoring
+    - Robot Control Simulation
+    - Obstacle Detection Simulation
+    - AI-Based Risk Prediction
+    - AI-Based Anomaly Detection
+    - AI-Based Gas Prediction
     """)
 
-    st.divider()
 
-    st.subheader("👨‍💻 Project Development Team")
+# ---------------- NAVIGATION ----------------
+pages = {
 
-    team = ["Ajitha", "Devadharshini", "Indhumathi",
-            "Kanimozhi", "Santhiya"]
+    "Home": [
+        st.Page(
+            home_page,
+            title="Home",
+            icon="🏠",
+            default=True
+        )
+    ],
 
-    for i, member in enumerate(team, 1):
-        st.write(f"**{i}. {member}**")
+    "Environmental Monitoring": [
+        st.Page(
+            "pages/1_Temperature.py",
+            title="Temperature",
+            icon="🌡️"
+        ),
+        st.Page(
+            "pages/2_Humidity.py",
+            title="Humidity",
+            icon="💧"
+        ),
+        st.Page(
+            "pages/3_Gas.py",
+            title="Gas",
+            icon="🔥"
+        ),
+        st.Page(
+            "pages/4_Alert.py",
+            title="Alert",
+            icon="🚨"
+        )
+    ],
 
-    st.divider()
+    "Robot Operations": [
+        st.Page(
+            "pages/5_Robot_Control.py",
+            title="Robot Control",
+            icon="🤖"
+        ),
+        st.Page(
+            "pages/6_Obstacle_Detection.py",
+            title="Obstacle Detection",
+            icon="🎯"
+        )
+    ],
 
-    st.markdown("""
-    <div style="text-align:center; color:gray;">
-    <h4>UNDERGROUND MONITORING ROBOT</h4>
-    Python | Streamlit | Environmental Monitoring
-    <p>Academic Project Demonstration</p>
-    </div>
-    """, unsafe_allow_html=True)
+    "AI Features": [
+        st.Page(
+            "pages/7_AI_Risk_Prediction.py",
+            title="AI Risk Prediction",
+            icon="📊"
+        ),
+        st.Page(
+            "pages/8_AI_Anomaly_Detection.py",
+            title="AI Anomaly Detection",
+            icon="🔍"
+        ),
+        st.Page(
+            "pages/9_AI_Gas_Prediction.py",
+            title="AI Gas Prediction",
+            icon="📈"
+        )
+    ]
+}
 
-# Logout
-if st.sidebar.button("🚪 Logout"):
+
+# ---------------- START NAVIGATION ----------------
+navigation = st.navigation(pages, position="sidebar")
+
+
+# ---------------- SIDEBAR BRANDING ----------------
+st.sidebar.markdown("""
+<div style="text-align:center;padding:15px 5px 25px;">
+    <div style="font-size:65px;">🤖</div>
+    <h2 style="color:white;font-size:21px;">
+        Underground<br>
+        Monitoring <span style="color:#20c9ef;">Robot</span>
+    </h2>
+    <p style="color:#a9c5e8;font-size:12px;">
+        SMART MONITORING SYSTEM
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- LOGIN CHECK ----------------
+if not st.session_state.logged_in:
+
+    login_page()
+    st.stop()
+
+
+# ---------------- LOGGED-IN SIDEBAR ----------------
+st.sidebar.markdown("---")
+
+st.sidebar.markdown(
+    f"👤 **{st.session_state.username}**"
+)
+
+st.sidebar.success("🟢 System Online")
+
+if st.sidebar.button("🚪 Logout", use_container_width=True):
+
     st.session_state.logged_in = False
+    st.session_state.username = ""
     st.rerun()
 
 
-# Page Navigation
-pages = {
-    "Main": [
-        st.Page(home, title="Home", icon="🏠", default=True)
-    ],
-    "Monitoring": [
-        st.Page("pages/1_Temperature.py", title="Temperature", icon="🌡️"),
-        st.Page("pages/2_Humidity.py", title="Humidity", icon="💧"),
-        st.Page("pages/3_Gas.py", title="Gas", icon="🌫️"),
-        st.Page("pages/4_Alert.py", title="Alert", icon="🚨"),
-    ],
-    "Robot": [
-        st.Page("pages/5_Robot_Control.py", title="Robot Control", icon="🤖")
-    ],
-    "Features": [
-        st.Page("pages/6_Obstacle_Detection.py", title="Obstacle Detection", icon="🚧")
-    ],
-   
-    "AI Features": [
-        st.Page("pages/7_AI_Risk_Prediction.py", title="AI Risk Prediction", icon="🧠"),
-        st.Page("pages/8_AI_Anomaly_Detection.py", title="AI Anomaly Detection", icon="🔍"),
-        st.Page("pages/9_AI_Gas_Prediction.py", title="AI Gas Prediction", icon="🌫️"),
-    ]
-
-}
-
-navigation = st.navigation(pages)
+# ---------------- RUN SELECTED PAGE ----------------
 navigation.run()
-
