@@ -340,6 +340,11 @@ gas_prediction = st.Page(
     title="AI Gas Prediction",
     icon="📈"
 )
+history = st.Page(
+    "pages/10_Sensor_History.py",
+    title="Sensor History",
+    icon="📊"
+)
 
 
 # ---------------- REGISTER NAVIGATION ----------------
