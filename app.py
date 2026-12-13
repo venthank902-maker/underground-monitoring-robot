@@ -421,6 +421,18 @@ with st.sidebar:
     st.page_link(risk, label="AI Risk Prediction", icon="📊")
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
+    
+    # Data Analytics
+    st.markdown(
+        '<div class="sidebar-heading">Data Analytics</div>',
+        unsafe_allow_html=True
+    )
+
+    st.page_link(
+        history,
+        label="Sensor History",
+        icon="📊"
+    )
 
     st.markdown("---")
 
@@ -435,17 +447,7 @@ with st.sidebar:
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.rerun()
-        st.markdown(
-    '<div class="sidebar-heading">Data Analytics</div>',
-    unsafe_allow_html=True
-)
-
-st.page_link(
-    history,
-    label="Sensor History",
-    icon="📊"
-)
-
+        
 
 # ---------------- RUN SELECTED PAGE ----------------
 navigation.run()
