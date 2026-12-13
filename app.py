@@ -21,6 +21,7 @@ if "username" not in st.session_state:
 st.markdown("""
 <style>
 
+/* Main background */
 .stApp {
     background: #f4f7fc;
 }
@@ -30,22 +31,37 @@ section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101d38, #172d50);
 }
 
-/* Sidebar text */
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span {
-    color: white;
-}
-
-/* Custom category headings */
+/* Sidebar category headings */
 .sidebar-heading {
     color: #9bb9df !important;
     font-size: 11px !important;
     font-weight: 600 !important;
-    letter-spacing: 0.7px;
+    letter-spacing: 0.5px;
     text-transform: uppercase;
     margin-top: 13px;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     padding-left: 5px;
+}
+
+/* Sidebar links */
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] {
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin-bottom: 3px;
+    color: #ffffff !important;
+    font-size: 14px !important;
+}
+
+/* Sidebar link hover */
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"]:hover {
+    background: #24446e;
+    color: #ffffff !important;
+}
+
+/* Sidebar link text */
+section[data-testid="stSidebar"] a[data-testid="stPageLink-NavLink"] p {
+    color: #ffffff !important;
+    font-size: 14px !important;
 }
 
 /* Main headings */
@@ -64,7 +80,7 @@ h1, h2, h3 {
 .stButton button,
 .stFormSubmitButton button {
     background: linear-gradient(90deg, #1269e8, #08a5d8);
-    color: white;
+    color: white !important;
     border: none;
     border-radius: 10px;
     padding: 10px 22px;
@@ -116,6 +132,40 @@ h1, h2, h3 {
 .feature-card p {
     color: #52647c;
     font-size: 13px;
+}
+
+/* Sidebar user profile */
+.user-profile {
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 5px;
+}
+
+/* Custom system status */
+.system-status {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    color: #166534 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.system-status span {
+    color: #166534 !important;
+}
+
+/* Logout button */
+section[data-testid="stSidebar"] .stButton button {
+    background: linear-gradient(90deg, #1269e8, #08a5d8);
+    color: white !important;
+    border-radius: 9px;
+    border: none;
+    font-weight: 600;
 }
 
 </style>
@@ -247,7 +297,6 @@ def login_page():
                     st.session_state.logged_in = True
                     st.session_state.username = username
 
-                    st.success("Login successful!")
                     st.rerun()
 
                 else:
@@ -354,6 +403,7 @@ if not st.session_state.logged_in:
 # ---------------- CUSTOM SIDEBAR ----------------
 with st.sidebar:
 
+    # Project Logo
     st.markdown("""
     <div style="text-align:center;padding:10px 5px 20px;">
         <div style="font-size:60px;">🤖</div>
@@ -400,14 +450,22 @@ with st.sidebar:
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
 
+    # User Profile
     st.markdown("---")
 
     st.markdown(
-        f"👤 **{st.session_state.username}**"
+        f'<div class="user-profile">👤 {st.session_state.username}</div>',
+        unsafe_allow_html=True
     )
 
-    st.success("🟢 System Online")
+    # System Status
+    st.markdown("""
+    <div class="system-status">
+        🟢 <span>System Online</span>
+    </div>
+    """, unsafe_allow_html=True)
 
+    # Logout
     if st.button("🚪 Logout", use_container_width=True):
 
         st.session_state.logged_in = False
