@@ -568,6 +568,15 @@ admin = st.Page(
     title="Admin Dashboard",
     icon="🛡️"
 )
+# ---------------- HIDE SIDEBAR BEFORE LOGIN ----------------
+if not st.session_state.logged_in:
+    st.markdown("""
+        <style>
+        section[data-testid="stSidebar"] {
+            display: none !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
 
 # ---------------- LOGIN CHECK ----------------
