@@ -276,6 +276,7 @@ def login_page():
                     use_container_width=True
                 )
 
+           
             if login_button:
 
                 if not email or not password:
@@ -292,6 +293,7 @@ def login_page():
 
                         if user is None:
                             st.error("Login failed.")
+
                         else:
                             profile_result = (
                                 supabase.table("profiles")
@@ -303,6 +305,7 @@ def login_page():
                             if not profile_result.data:
                                 supabase.auth.sign_out()
                                 st.error("User profile not found.")
+
                             else:
                                 profile = profile_result.data[0]
 
@@ -312,6 +315,7 @@ def login_page():
                                         "Your account is waiting for "
                                         "Admin approval."
                                     )
+
                                 else:
                                     st.session_state.logged_in = True
                                     st.session_state.username = (
@@ -323,9 +327,11 @@ def login_page():
 
                                     st.success("Login successful!")
                                     st.rerun()
-                 except Exception as e:
+
+                    except Exception as e:
                         st.error("Login Error")
                         st.code(str(e))
+
                    
         # -------- SIGN UP --------
         with signup_tab:
