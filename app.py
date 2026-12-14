@@ -324,10 +324,9 @@ def login_page():
                                     st.success("Login successful!")
                                     st.rerun()
 
-                    except Exception:
-                        st.error(
-                            "Login failed. Check your email and password."
-                        )
+                    except Exception as e:
+    st.error("Login Error")
+    st.code(str(e))
 
         # -------- SIGN UP --------
         with signup_tab:
