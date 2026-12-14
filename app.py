@@ -482,31 +482,29 @@ with st.sidebar:
     )
 
     st.success("🟢 System Online")
+        # ---------------- ADMIN PANEL ----------------
+
+    if st.session_state.get("user_role") == "admin":
+
+        st.markdown("---")
+
+        st.markdown(
+            '<div class="sidebar-heading">ADMIN PANEL</div>',
+            unsafe_allow_html=True
+        )
+
+        st.page_link(
+            admin_dashboard,
+            label="Admin Dashboard",
+            icon="📊"
+        )
 
     if st.button("🚪 Logout", use_container_width=True):
 
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.rerun()
-        # ---------------- ADMIN PANEL ----------------
-
-if st.session_state.get("user_role") == "admin":
-
-    st.markdown("---")
-    st.markdown("### 👨‍💼 ADMIN PANEL")
-
-    st.page_link(
-        admin_dashboard,
-        label="Admin Dashboard",
-        icon="📊"
-    )
-
-    st.page_link(
-        admin_page,
-        label="User Management",
-        icon="👥"
-    )
-
+       
 
 # ---------------- RUN SELECTED PAGE ----------------
 navigation.run()
