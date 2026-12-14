@@ -367,12 +367,6 @@ smart_navigation = st.Page(
     icon="🧭"
 )
 
-admin_dashboard = st.Page(
-    "pages/13_Admin_Dashboard.py",
-    title="Admin Dashboard",
-    icon="📊"
-)
-
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -389,8 +383,7 @@ navigation = st.navigation(
         gas_prediction,
         history,
         trend,
-        smart_navigation,
-        admin_dashboard
+        smart_navigation
     ],
     position="hidden"
 )
@@ -482,29 +475,13 @@ with st.sidebar:
     )
 
     st.success("🟢 System Online")
-        # ---------------- ADMIN PANEL ----------------
-
-    if st.session_state.get("user_role") == "admin":
-
-        st.markdown("---")
-
-        st.markdown(
-            '<div class="sidebar-heading">ADMIN PANEL</div>',
-            unsafe_allow_html=True
-        )
-
-        st.page_link(
-            admin_dashboard,
-            label="Admin Dashboard",
-            icon="📊"
-        )
 
     if st.button("🚪 Logout", use_container_width=True):
 
         st.session_state.logged_in = False
         st.session_state.username = ""
         st.rerun()
-       
+
 
 # ---------------- RUN SELECTED PAGE ----------------
 navigation.run()
