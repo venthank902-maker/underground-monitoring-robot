@@ -1,4 +1,5 @@
 import streamlit as st
+from supabase import create_client, Client
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
@@ -8,6 +9,20 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# ---------------- SUPABASE CONNECTION ----------------
+if "supabase_client" not in st.session_state:
+    st.session_state.supabase_client = create_client(
+        st.secrets["SUPABASE_URL"],
+        st.secrets["SUPABASE_KEY"]
+    )
+
+supabase = st.session_state.supabase_client
+
+try:
+    supabase = get_supabase()
+except Exception as e:
+    st.error("Supabase connection failed. Check Streamlit Secrets.")
+    st.stop()
 # ---------------- SESSION STATE ----------------
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -15,15 +30,20 @@ if "logged_in" not in st.session_state:
 if "username" not in st.session_state:
     st.session_state.username = ""
 
+if "user_id" not in st.session_state:
+    st.session_state.user_id = ""
+
+if "user_role" not in st.session_state:
+    st.session_state.user_role = "user"
+
 
 # ---------------- CUSTOM CSS ----------------
 st.markdown("""
 <style>
-
 .stApp {
     background: #f4f7fc;
 }
-/* Keep Sidebar Title Colors Same on All Pages */
+
 section[data-testid="stSidebar"] h2 {
     color: #ffffff !important;
 }
@@ -36,31 +56,26 @@ section[data-testid="stSidebar"] p {
     color: #a9c5e8 !important;
 }
 
-/* Sidebar background */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101d38, #172d50);
 }
 
-/* Sidebar normal text */
 section[data-testid="stSidebar"]
 [data-testid="stMarkdownContainer"] p {
     color: white !important;
 }
 
-/* System Online box */
 section[data-testid="stSidebar"] [data-testid="stAlert"] {
     background: #dcfce7 !important;
     border: 1px solid #86efac !important;
     border-radius: 10px !important;
 }
 
-/* System Online text */
 section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     color: #166534 !important;
     font-weight: 600 !important;
 }
 
-/* Custom category headings */
 .sidebar-heading {
     color: #9bb9df !important;
     font-size: 11px !important;
@@ -72,19 +87,16 @@ section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     padding-left: 5px;
 }
 
-/* Main headings */
 h1, h2, h3 {
     color: #123d70;
 }
 
-/* Input fields */
 .stTextInput input {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
     padding: 12px;
 }
 
-/* Buttons */
 .stButton button,
 .stFormSubmitButton button {
     background: linear-gradient(90deg, #1269e8, #08a5d8);
@@ -95,7 +107,6 @@ h1, h2, h3 {
     font-weight: bold;
 }
 
-/* Login card */
 .login-card {
     background: white;
     padding: 30px;
@@ -103,7 +114,6 @@ h1, h2, h3 {
     box-shadow: 0 5px 25px rgba(20, 50, 90, 0.10);
 }
 
-/* Hero section */
 .hero {
     background: linear-gradient(135deg, #10264a, #087eaa);
     color: white;
@@ -123,7 +133,6 @@ h1, h2, h3 {
     font-size: 16px;
 }
 
-/* Feature cards */
 .feature-card {
     background: white;
     padding: 20px;
@@ -141,7 +150,6 @@ h1, h2, h3 {
     color: #52647c;
     font-size: 13px;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -186,9 +194,7 @@ def home_page():
          "Risk prediction and anomaly detection")
     ]
 
-    for column, card in zip(
-        [col1, col2, col3, col4], cards
-    ):
+    for column, card in zip([col1, col2, col3, col4], cards):
         with column:
             st.markdown(f"""
             <div class="feature-card">
@@ -209,7 +215,7 @@ def home_page():
     )
 
 
-# ---------------- LOGIN PAGE ----------------
+# ---------------- LOGIN AND SIGNUP PAGE ----------------
 def login_page():
 
     st.markdown("<br><br>", unsafe_allow_html=True)
@@ -238,52 +244,240 @@ def login_page():
     with right:
         st.markdown("""
         <div class="login-card">
-            <h1 style="text-align:center;">
-                🔐 Welcome Back
-            </h1>
+            <h1 style="text-align:center;">🔐 Welcome</h1>
             <p style="text-align:center;color:#64748b;">
-                Login to access the monitoring system
+                Access the monitoring system
             </p>
+        </div>
         """, unsafe_allow_html=True)
 
-        with st.form("login_form"):
+        login_tab, signup_tab = st.tabs(["Login", "Sign Up"])
 
-            username = st.text_input(
-                "Username",
-                placeholder="Enter your username"
-            )
+        # -------- LOGIN --------
+        with login_tab:
 
-            password = st.text_input(
-                "Password",
-                type="password",
-                placeholder="Enter your password"
-            )
+            with st.form("login_form"):
 
-            login_button = st.form_submit_button(
-                "🔑 Login",
-                use_container_width=True
-            )
+                email = st.text_input(
+                    "Email",
+                    placeholder="Enter your email"
+                )
 
+                password = st.text_input(
+                    "Password",
+                    type="password",
+                    placeholder="Enter your password"
+                )
+
+                login_button = st.form_submit_button(
+                    "🔑 Login",
+                    use_container_width=True
+                )
+
+        
             if login_button:
 
-                if username == "admin" and password == "robot123":
-
-                    st.session_state.logged_in = True
-                    st.session_state.username = username
-
-                    st.success("Login successful!")
-                    st.rerun()
+                if not email or not password:
+                    st.warning("Please enter email and password.")
 
                 else:
-                    st.error("Invalid username or password.")
+                    try:
+                        result = supabase.auth.sign_in_with_password({
+                            "email": email,
+                            "password": password
+                        })
+
+                        user = result.user
+
+                        if user is None:
+                            st.error("Login failed.")
+
+                        else:
+                            profile_result = (
+                                supabase.table("profiles")
+                                .select("*")
+                                .eq("id", user.id)
+                                .execute()
+                            )
+
+                            if not profile_result.data:
+                                supabase.auth.sign_out()
+                                st.error("User profile not found.")
+
+                            else:
+                                profile = profile_result.data[0]
+
+                                if not profile["approved"]:
+                                    supabase.auth.sign_out()
+                                    st.warning(
+                                        "Your account is waiting for Admin approval."
+                                    )
+                                else:
+                                    st.session_state.logged_in = True
+                                    st.session_state.username = (
+                                        profile["full_name"] or profile["email"]
+                                    )
+                                    st.session_state.user_id = user.id
+                                    st.session_state.user_role = profile["role"]
+
+                                    st.success("Login successful!")
+                                    st.rerun()
+
+                    except Exception as e:
+                        st.error("Login Error")
+                        st.code(str(e))
+
+           
+            
+
+                   
+        # -------- SIGN UP --------
+        with signup_tab:
+
+            with st.form("signup_form"):
+
+                full_name = st.text_input(
+                    "Full Name",
+                    placeholder="Enter your name"
+                )
+
+                new_email = st.text_input(
+                    "Email",
+                    placeholder="Enter your email"
+                )
+
+                new_password = st.text_input(
+                    "Create Password",
+                    type="password"
+                )
+
+                confirm_password = st.text_input(
+                    "Confirm Password",
+                    type="password"
+                )
+
+                signup_button = st.form_submit_button(
+                    "📝 Create Account",
+                    use_container_width=True
+                )
+
+            if signup_button:
+
+                if not full_name or not new_email or not new_password:
+                    st.warning("Please fill all fields.")
+
+                elif new_password != confirm_password:
+                    st.error("Passwords do not match.")
+
+                elif len(new_password) < 8:
+                    st.warning(
+                        "Password must contain at least 8 characters."
+                    )
+
+                else:
+                    try:
+                        result = supabase.auth.sign_up({
+                            "email": new_email,
+                            "password": new_password,
+                            "options": {
+                                "data": {
+                                    "full_name": full_name
+                                }
+                            }
+                        })
+
+                        if result.user:
+                            st.success(
+                                "Registration successful! "
+                                "Please verify your email if requested. "
+                                "Your account will be available after "
+                                "Admin approval."
+                            )
+                        else:
+                            st.error("Registration could not be completed.")
+
+                    except Exception:
+                        st.error(
+                            "Registration failed. "
+                            "Check the email or try another email address."
+                        )
 
         st.markdown("""
-            <hr>
-            <p style="text-align:center;color:#64748b;">
-                Underground Monitoring Robot Project
-            </p>
-            </div>
+        <p style="text-align:center;color:#64748b;">
+            Underground Monitoring Robot Project
+        </p>
         """, unsafe_allow_html=True)
+
+
+# ---------------- ADMIN DASHBOARD ----------------
+def admin_page():
+
+    st.title("🛡️ Admin Dashboard")
+    st.write("Manage registered users and approve their accounts.")
+
+    try:
+        result = (
+            supabase.table("profiles")
+            .select("*")
+            .order("created_at", desc=True)
+            .execute()
+        )
+
+        users = result.data or []
+
+        if not users:
+            st.info("No registered users found.")
+
+        else:
+            pending = [
+                u for u in users
+                if not u["approved"] and u["role"] != "admin"
+            ]
+
+            st.metric("Total Registered Users", len(users))
+            st.metric("Pending Approvals", len(pending))
+
+            st.subheader("👥 Registered Users")
+
+            for user in users:
+
+                with st.container(border=True):
+
+                    col1, col2, col3 = st.columns([3, 2, 2])
+
+                    with col1:
+                        st.write("**Name:**", user["full_name"] or "N/A")
+                        st.write("**Email:**", user["email"])
+
+                    with col2:
+                        st.write("**Role:**", user["role"])
+
+                        if user["approved"]:
+                            st.success("Approved")
+                        else:
+                            st.warning("Pending Approval")
+
+                    with col3:
+                        if (
+                            not user["approved"]
+                            and user["role"] != "admin"
+                        ):
+                            if st.button(
+                                "✅ Approve User",
+                                key=f"approve_{user['id']}"
+                            ):
+                                (
+                                    supabase.table("profiles")
+                                    .update({"approved": True})
+                                    .eq("id", user["id"])
+                                    .execute()
+                                )
+
+                                st.success("User approved!")
+                                st.rerun()
+
+    except Exception:
+        st.error("Unable to load users. Check Admin permissions.")
 
 
 # ---------------- PAGE OBJECTS ----------------
@@ -367,33 +561,52 @@ smart_navigation = st.Page(
     icon="🧭"
 )
 
-
-# ---------------- REGISTER NAVIGATION ----------------
-navigation = st.navigation(
-    [
-        home,
-        temperature,
-        humidity,
-        gas,
-        alert,
-        robot,
-        obstacle,
-        risk,
-        anomaly,
-        gas_prediction,
-        history,
-        trend,
-        smart_navigation
-    ],
-    position="hidden"
+admin = st.Page(
+    admin_page,
+    title="Admin Dashboard",
+    icon="🛡️"
 )
+# ---------------- HIDE SIDEBAR BEFORE LOGIN ----------------
+if not st.session_state.logged_in:
+    st.markdown("""
+        <style>
+        section[data-testid="stSidebar"] {
+            display: none !important;
+        }
+        </style>
+    """, unsafe_allow_html=True)
 
 
 # ---------------- LOGIN CHECK ----------------
 if not st.session_state.logged_in:
-
     login_page()
     st.stop()
+
+
+# ---------------- NAVIGATION ----------------
+page_list = [
+    home,
+    temperature,
+    humidity,
+    gas,
+    alert,
+    robot,
+    obstacle,
+    risk,
+    anomaly,
+    gas_prediction,
+    history,
+    trend,
+    smart_navigation
+]
+
+if st.session_state.user_role == "admin":
+    page_list.append(admin)
+
+navigation = st.navigation(
+    page_list,
+    position="hidden"
+)
 
 
 # ---------------- CUSTOM SIDEBAR ----------------
@@ -412,10 +625,8 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-    # Home
     st.page_link(home, label="Home", icon="🏠")
 
-    # Environmental Monitoring
     st.markdown(
         '<div class="sidebar-heading">Environmental Monitoring</div>',
         unsafe_allow_html=True
@@ -426,7 +637,6 @@ with st.sidebar:
     st.page_link(gas, label="Gas", icon="🔥")
     st.page_link(alert, label="Alert", icon="🚨")
 
-    # Robot Operations
     st.markdown(
         '<div class="sidebar-heading">Robot Operations</div>',
         unsafe_allow_html=True
@@ -434,14 +644,12 @@ with st.sidebar:
 
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
-
     st.page_link(
-    smart_navigation,
-    label="AI Smart Navigation",
-    icon="🧭"
-)
+        smart_navigation,
+        label="AI Smart Navigation",
+        icon="🧭"
+    )
 
-    # AI Features
     st.markdown(
         '<div class="sidebar-heading">AI Features</div>',
         unsafe_allow_html=True
@@ -451,35 +659,38 @@ with st.sidebar:
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
 
-    # Data Analytics
     st.markdown(
         '<div class="sidebar-heading">Data Analytics</div>',
         unsafe_allow_html=True
     )
 
-    st.page_link(
-        history,
-        label="Sensor History",
-        icon="📊"
-    )
-    st.page_link(
-    trend,
-    label="AI Sensor Trend Analysis",
-    icon="📈"
-)
+    st.page_link(history, label="Sensor History", icon="📊")
+    st.page_link(trend, label="AI Sensor Trend Analysis", icon="📈")
+
+    if st.session_state.user_role == "admin":
+        st.markdown(
+            '<div class="sidebar-heading">Administration</div>',
+            unsafe_allow_html=True
+        )
+        st.page_link(admin, label="Admin Dashboard", icon="🛡️")
 
     st.markdown("---")
 
-    st.markdown(
-        f"👤 **{st.session_state.username}**"
-    )
+    st.markdown(f"👤 **{st.session_state.username}**")
 
     st.success("🟢 System Online")
 
     if st.button("🚪 Logout", use_container_width=True):
+        try:
+            supabase.auth.sign_out()
+        except Exception:
+            pass
 
         st.session_state.logged_in = False
         st.session_state.username = ""
+        st.session_state.user_id = ""
+        st.session_state.user_role = "user"
+
         st.rerun()
 
 
