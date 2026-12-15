@@ -389,10 +389,7 @@ def login_page():
                             st.error("Registration could not be completed.")
 
                     except Exception:
-                        st.error(
-                            "Registration failed. "
-                            "Check the email or try another email address."
-                        )
+                        st.error(f"Registration failed: {e}")
 
         st.markdown("""
         <p style="text-align:center;color:#64748b;">
