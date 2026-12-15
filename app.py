@@ -23,6 +23,7 @@ try:
 except Exception as e:
     st.error("Supabase connection failed. Check Streamlit Secrets.")
     st.stop()
+
 # ---------------- SESSION STATE ----------------
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -274,7 +275,6 @@ def login_page():
                     use_container_width=True
                 )
 
-        
             if login_button:
 
                 if not email or not password:
@@ -291,7 +291,6 @@ def login_page():
 
                         if user is None:
                             st.error("Login failed.")
-
                         else:
                             profile_result = (
                                 supabase.table("profiles")
@@ -303,19 +302,20 @@ def login_page():
                             if not profile_result.data:
                                 supabase.auth.sign_out()
                                 st.error("User profile not found.")
-
                             else:
                                 profile = profile_result.data[0]
 
                                 if not profile["approved"]:
                                     supabase.auth.sign_out()
                                     st.warning(
-                                        "Your account is waiting for Admin approval."
+                                        "Your account is waiting for "
+                                        "Admin approval."
                                     )
                                 else:
                                     st.session_state.logged_in = True
                                     st.session_state.username = (
-                                        profile["full_name"] or profile["email"]
+                                        profile["full_name"]
+                                        or profile["email"]
                                     )
                                     st.session_state.user_id = user.id
                                     st.session_state.user_role = profile["role"]
@@ -323,14 +323,11 @@ def login_page():
                                     st.success("Login successful!")
                                     st.rerun()
 
-                    except Exception as e:
-                        st.error("Login Error")
-                        st.code(str(e))
+                    except Exception:
+                        st.error(
+                            "Login failed. Check your email and password."
+                        )
 
-           
-            
-
-                   
         # -------- SIGN UP --------
         with signup_tab:
 
@@ -566,15 +563,6 @@ admin = st.Page(
     title="Admin Dashboard",
     icon="🛡️"
 )
-# ---------------- HIDE SIDEBAR BEFORE LOGIN ----------------
-if not st.session_state.logged_in:
-    st.markdown("""
-        <style>
-        section[data-testid="stSidebar"] {
-            display: none !important;
-        }
-        </style>
-    """, unsafe_allow_html=True)
 
 
 # ---------------- LOGIN CHECK ----------------
