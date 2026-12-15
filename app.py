@@ -18,11 +18,6 @@ if "supabase_client" not in st.session_state:
 
 supabase = st.session_state.supabase_client
 
-try:
-    supabase = get_supabase()
-except Exception as e:
-    st.error(f"Supabase connection failed: {e}")
-    st.stop()
 
 # ---------------- SESSION STATE ----------------
 if "logged_in" not in st.session_state:
