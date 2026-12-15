@@ -21,7 +21,7 @@ supabase = st.session_state.supabase_client
 try:
     supabase = get_supabase()
 except Exception as e:
-    st.error("Supabase connection failed. Check Streamlit Secrets.")
+    st.error(f"Supabase connection failed: {e}")
     st.stop()
 
 # ---------------- SESSION STATE ----------------
