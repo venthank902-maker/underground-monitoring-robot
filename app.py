@@ -1,4 +1,5 @@
 import streamlit as st
+import random
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
