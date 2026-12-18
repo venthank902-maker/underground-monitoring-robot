@@ -5,14 +5,14 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
 
-# PAGE CONFIG
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
     page_title="Live Gas Monitoring",
-    page_icon="🔥",
+    page_icon="☁️",
     layout="wide"
 )
 
-# SESSION STATE
+# ---------------- SESSION STATE ----------------
 if "gas_history" not in st.session_state:
     st.session_state.gas_history = []
 
@@ -20,7 +20,7 @@ if "gas_last_record" not in st.session_state:
     st.session_state.gas_last_record = None
 
 
-# BLUE THEME
+# ---------------- BLUE THEME ----------------
 st.markdown("""
 <style>
 .stApp {
@@ -75,51 +75,56 @@ h2, h3 {
     color: #075985 !important;
 }
 
-/* GAS ANIMATION */
+/* GAS CLOUD ANIMATION */
 .gas-animation {
     font-size: 110px;
     display: inline-block;
-    animation: gasMove 0.8s infinite alternate;
-    filter: drop-shadow(0 0 15px orange)
-            drop-shadow(0 0 30px red);
+    animation: gasMove 1.5s infinite alternate;
+    filter: drop-shadow(0 0 20px #67E8F9);
 }
 
 @keyframes gasMove {
     0% {
-        transform: scale(1) rotate(-4deg);
+        transform: translateX(-8px) scale(1);
+        opacity: 0.7;
     }
+
     100% {
-        transform: scale(1.15) rotate(4deg);
+        transform: translateX(8px) scale(1.15);
+        opacity: 1;
     }
 }
 </style>
 """, unsafe_allow_html=True)
 
 
-# HEADER
+# ---------------- HEADER ----------------
 st.markdown("""
 <div class="hero-header">
-    <h1>🔥 LIVE GAS MONITORING</h1>
+    <h1>☁️ LIVE GAS MONITORING</h1>
     <p>Underground Environmental Monitoring System</p>
     <p>Automatic Gas Simulation & Safety Alerts</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# GAS ANIMATION
+# ---------------- GAS CLOUD ANIMATION ----------------
 st.markdown("""
 <div style="text-align:center; padding:20px;">
-    <div class="gas-animation">🔥</div>
+
+    <div class="gas-animation">☁️</div>
+
     <h3 style="color:#075985 !important;">
-        GAS LEVEL MONITORING SYSTEM
+        UNDERGROUND GAS MONITORING SYSTEM
     </h3>
+
 </div>
 """, unsafe_allow_html=True)
 
 st.caption("Underground Monitoring Robot | Live Simulation")
 
 
-# LIVE GAS MONITORING
+# ---------------- LIVE GAS MONITORING ----------------
 @st.fragment(run_every="1s")
 def gas_live():
 
@@ -127,11 +132,12 @@ def gas_live():
 
     now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-    # SAVE HISTORY EVERY 5 SECONDS
+    # Save graph data every 5 seconds
     if (
         st.session_state.gas_last_record is None
         or (now - st.session_state.gas_last_record).total_seconds() >= 5
     ):
+
         st.session_state.gas_history.append({
             "Time": now.strftime("%I:%M:%S %p"),
             "Gas Level": gas
@@ -143,19 +149,19 @@ def gas_live():
 
         st.session_state.gas_last_record = now
 
-    # DATE AND TIME
+    # Live Date and Time
     st.markdown(
         f"### 📅 {now.strftime('%d-%m-%Y')} | 🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
     st.divider()
 
-    # GAS VALUE AND STATUS
+    # Gas Value and Status
     col1, col2 = st.columns(2)
 
     with col1:
         st.metric(
-            "🔥 Current Gas Level",
+            "☁️ Current Gas Level",
             f"{gas}%"
         )
 
@@ -167,7 +173,7 @@ def gas_live():
 
     st.divider()
 
-    # GRAPH
+    # Live Graph
     st.subheader("📊 Live Gas Level Graph")
 
     if st.session_state.gas_history:
@@ -182,12 +188,15 @@ def gas_live():
             color="#0284C7"
         )
 
-    # ALERT INFORMATION
+    # Alert Information
     if gas > 70:
+
         st.error(
             "⚠️ Warning! Gas level exceeds the safe threshold."
         )
+
     else:
+
         st.info(
             "Gas level is within the normal range."
         )
