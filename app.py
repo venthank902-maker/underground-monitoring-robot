@@ -374,6 +374,12 @@ battery = st.Page(
     icon="🔋"
 )
 
+camera = st.Page(
+    "pages/14_Live_Camera.py",
+    title="Live Camera Monitoring",
+    icon="📷"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -391,7 +397,8 @@ navigation = st.navigation(
         history,
         trend,
         smart_navigation,
-        battery
+        battery,
+        camera
     ],
     position="hidden"
 )
@@ -453,6 +460,12 @@ with st.sidebar:
     battery,
     label="Battery Monitoring",
     icon="🔋"
+
+    )
+    st.page_link(
+    camera,
+    label="Live Camera Monitoring",
+    icon="📷"
 )
 
     # AI Features
