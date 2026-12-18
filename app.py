@@ -368,10 +368,22 @@ smart_navigation = st.Page(
     icon="🧭"
 )
 
+toxic_gas = st.Page(
+    "pages/17_AI_Toxic_Gas_Detection.py",
+    title="AI Toxic Gas Detection",
+    icon="☣️"
+)
+
 battery = st.Page(
     "pages/13_Battery_Monitoring.py",
     title="Battery Monitoring",
     icon="🔋"
+)
+
+location = st.Page(
+    "pages/16_Robot_Location.py",
+    title="Robot Location Tracking",
+    icon="🧭"
 )
 
 camera = st.Page(
@@ -405,7 +417,8 @@ navigation = st.navigation(
         smart_navigation,
         battery,
         camera,
-        emergency
+        location,
+        emergency,toxic_gas
     ],
     position="hidden"
 )
@@ -481,6 +494,12 @@ with st.sidebar:
     icon="🚨"
 )
 
+    st.page_link(
+    location,
+    label="Robot Location Tracking",
+    icon="🧭"
+)
+
     # AI Features
     st.markdown(
         '<div class="sidebar-heading">AI Features</div>',
@@ -490,6 +509,11 @@ with st.sidebar:
     st.page_link(risk, label="AI Risk Prediction", icon="📊")
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
+    st.page_link(
+    toxic_gas,
+    label="AI Toxic Gas Detection",
+    icon="☣️"
+)
 
     # Data Analytics
     st.markdown(
