@@ -157,16 +157,164 @@ def home_page():
     </p>
     """, unsafe_allow_html=True)
     st.markdown("""
-    <div style="text-align:center;padding:20px;">
-       <div style="font-size:100px;display:inline-block;animation:robotmove 2s ease-in-out infinite alternate;">🤖
+    <div class="robot-area">
+        <div class="robot">
+            <div class="antenna"></div>
+            <div class="robot-head">
+                <span class="eye"></span>
+                <span class="eye"></span>
+                <div class="mouth"></div>
+            </div>
+            <div class="robot-body">
+                <div class="light-row">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="screen">AI</div>
+                <div class="body-light"></div>
+            </div>
+            <div class="arm left-arm"></div>
+            <div class="arm right-arm"></div>
+            <div class="leg left-leg"></div>
+            <div class="leg right-leg"></div>
         </div>
-        <h3>Underground Robot is Active</h3>
-        <p>Monitoring Underground Environment</p>
+        <h3>UNDERGROUND ROBOT ACTIVE</h3>
+        <p>AI Environmental Monitoring System</p>
     </div>
+
     <style>
+    .robot-area {
+        text-align:center;
+        padding:30px;
+        background:linear-gradient(135deg,#071b35,#123d70);
+        border-radius:20px;
+        color:white;
+    }
+    .robot {
+        position:relative;
+        width:150px;
+        height:220px;
+        margin:20px auto;
+        animation:robotmove 2s infinite ease-in-out;
+    }
+    .antenna {
+        width:5px;
+        height:22px;
+        background:#00eaff;
+        margin:auto;
+        position:relative;
+    }
+    .antenna:before {
+        content:"";
+        position:absolute;
+        top:-9px;
+        left:-5px;
+        width:15px;
+        height:15px;
+        border-radius:50%;
+        background:#00eaff;
+        box-shadow:0 0 15px #00eaff;
+        animation:blink .7s infinite alternate;
+    }
+    .robot-head {
+        width:85px;
+        height:55px;
+        margin:auto;
+        background:#b9d7e8;
+        border:4px solid #00d9ff;
+        border-radius:15px;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:15px;
+        position:relative;
+    }
+    .eye {
+        width:12px;
+        height:12px;
+        border-radius:50%;
+        background:#00eaff;
+        box-shadow:0 0 12px #00eaff;
+        animation:blink .6s infinite alternate;
+    }
+    .mouth {
+        position:absolute;
+        bottom:7px;
+        width:22px;
+        height:4px;
+        background:#123d70;
+        border-radius:5px;
+    }
+    .robot-body {
+        width:90px;
+        height:85px;
+        margin:5px auto;
+        background:linear-gradient(145deg,#d9e9f2,#648ba7);
+        border:4px solid #00d9ff;
+        border-radius:14px;
+        position:relative;
+        box-shadow:0 0 18px #00d9ff;
+    }
+    .light-row {
+        display:flex;
+        justify-content:center;
+        gap:9px;
+        padding-top:10px;
+    }
+    .light-row span {
+        width:9px;
+        height:9px;
+        border-radius:50%;
+        background:#00ff88;
+        box-shadow:0 0 12px #00ff88;
+        animation:blink .5s infinite alternate;
+    }
+    .screen {
+        margin:8px auto;
+        width:38px;
+        padding:4px;
+        background:#082b45;
+        color:#00ffcc;
+        border-radius:5px;
+        font-weight:bold;
+    }
+    .body-light {
+        width:8px;
+        height:8px;
+        margin:auto;
+        border-radius:50%;
+        background:#ffdf00;
+        box-shadow:0 0 12px #ffdf00;
+        animation:blink .4s infinite alternate;
+    }
+    .arm {
+        position:absolute;
+        top:82px;
+        width:17px;
+        height:65px;
+        background:#91b5ca;
+        border:3px solid #00d9ff;
+        border-radius:12px;
+    }
+    .left-arm { left:5px; transform:rotate(15deg); }
+    .right-arm { right:5px; transform:rotate(-15deg); }
+    .leg {
+        position:absolute;
+        top:150px;
+        width:22px;
+        height:55px;
+        background:#91b5ca;
+        border:3px solid #00d9ff;
+        border-radius:10px;
+    }
+    .left-leg { left:45px; }
+    .right-leg { right:45px; }
+    @keyframes blink {
+        from { opacity:.3; }
+        to { opacity:1; }
+    }
     @keyframes robotmove {
-        from { transform: translateX(-70px); }
-        to { transform: translateX(70px); }
+        0%,100% { transform:translateY(0); }
+        50% { transform:translateY(-10px); }
     }
     </style>
     """, unsafe_allow_html=True)
