@@ -24,7 +24,13 @@ if "temperature_last_record" not in st.session_state:
 st.markdown("""
 <style>
 .stApp {
-    background-color: #F4F9FF;
+    background:
+        linear-gradient(rgba(3, 12, 28, 0.72),
+                        rgba(3, 12, 28, 0.72)),
+        url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
 }
 
 .hero-header {
