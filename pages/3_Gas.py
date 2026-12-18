@@ -101,23 +101,18 @@ h2, h3 {
 # ---------------- HEADER ----------------
 st.markdown("""
 <div class="hero-header">
-    <h1>☁️ LIVE GAS MONITORING</h1>
-    <p>Underground Environmental Monitoring System</p>
-    <p>Automatic Gas Simulation & Safety Alerts</p>
+<h1>☁️ LIVE GAS MONITORING</h1>
+<p>Underground Environmental Monitoring System</p>
+<p>Automatic Gas Simulation & Safety Alerts</p>
 </div>
 """, unsafe_allow_html=True)
 
 
 # ---------------- GAS CLOUD ANIMATION ----------------
 st.markdown("""
-<div style="text-align:center; padding:20px;">
-
-    <div class="gas-animation">☁️</div>
-
-    <h3 style="color:#075985 !important;">
-        UNDERGROUND GAS MONITORING SYSTEM
-    </h3>
-
+<div style="text-align:center;padding:20px;">
+<div class="gas-animation">☁️</div>
+<h3 style="color:#075985 !important;">UNDERGROUND GAS MONITORING SYSTEM</h3>
 </div>
 """, unsafe_allow_html=True)
 
@@ -137,7 +132,6 @@ def gas_live():
         st.session_state.gas_last_record is None
         or (now - st.session_state.gas_last_record).total_seconds() >= 5
     ):
-
         st.session_state.gas_history.append({
             "Time": now.strftime("%I:%M:%S %p"),
             "Gas Level": gas
@@ -149,7 +143,7 @@ def gas_live():
 
         st.session_state.gas_last_record = now
 
-    # Live Date and Time
+    # Date and Time
     st.markdown(
         f"### 📅 {now.strftime('%d-%m-%Y')} | 🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
@@ -177,10 +171,7 @@ def gas_live():
     st.subheader("📊 Live Gas Level Graph")
 
     if st.session_state.gas_history:
-
-        df = pd.DataFrame(
-            st.session_state.gas_history
-        )
+        df = pd.DataFrame(st.session_state.gas_history)
 
         st.line_chart(
             df.set_index("Time"),
@@ -190,13 +181,10 @@ def gas_live():
 
     # Alert Information
     if gas > 70:
-
         st.error(
             "⚠️ Warning! Gas level exceeds the safe threshold."
         )
-
     else:
-
         st.info(
             "Gas level is within the normal range."
         )
