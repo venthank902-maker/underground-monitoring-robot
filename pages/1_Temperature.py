@@ -89,7 +89,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ANIME FIRE EFFECT
-fire_path = Path(__file__).parent / "fire.jpeg"
+fire_path = Path(__file__).parent.parent / "fire.jpeg"
 
 with open(fire_path, "rb") as fire_file:
     fire_base64 = base64.b64encode(
