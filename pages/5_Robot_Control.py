@@ -1,208 +1,298 @@
-
 import streamlit as st
-from datetime import datetime
-from zoneinfo import ZoneInfo
+import streamlit.components.v1 as components
 
-st.set_page_config(
-    page_title="Live Robot Control",
-    page_icon="🤖",
-    layout="wide"
-)
+st.title("⚙️ Robot Control")
+st.subheader("3D Mechanical Hand Control")
+st.caption("Futuristic Robotic Movement System")
 
-# Initialize Robot State
-defaults = {
-    "robot_x": 0,
-    "robot_y": 0,
-    "robot_battery": 100,
-    "robot_direction": "STOPPED",
-    "robot_status": "IDLE",
-    "robot_history": []
-}
+# ---------------- SESSION STATE ----------------
+if "hand_pose" not in st.session_state:
+    st.session_state.hand_pose = "open"
 
-for key, value in defaults.items():
-    if key not in st.session_state:
-        st.session_state[key] = value
+# ---------------- CONTROL BUTTONS ----------------
+col1, col2 = st.columns(2)
 
+with col1:
+    if st.button("OPEN HAND", use_container_width=True):
+        st.session_state.hand_pose = "open"
 
-# Blue Theme
-st.markdown("""
+with col2:
+    if st.button("CLOSE HAND", use_container_width=True):
+        st.session_state.hand_pose = "closed"
+
+if st.session_state.hand_pose == "open":
+    st.success("Mechanical Hand: OPEN")
+else:
+    st.warning("Mechanical Hand: CLOSED")
+
+pose = st.session_state.hand_pose
+
+# ---------------- 3D ANIMATION ----------------
+html_code = """
+<!DOCTYPE html>
+<html>
+<head>
 <style>
-.stApp {
-    background-color: #F4F9FF;
+* {
+    box-sizing: border-box;
 }
-.hero-header {
-    background: linear-gradient(110deg, #102D4D, #087E99);
-    padding: 35px 28px;
-    border-radius: 20px;
-    margin-bottom: 25px;
+
+body {
+    margin: 0;
+    background: transparent;
+    font-family: Arial;
 }
-.hero-header h1 {
-    color: white !important;
-    font-size: 36px !important;
-    font-weight: 800 !important;
+
+.scene {
+    height: 530px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+    overflow: hidden;
 }
-.hero-header p {
-    color: #F0F9FF !important;
-    font-size: 15px;
+
+.hand {
+    position: relative;
+    width: 340px;
+    height: 430px;
+    transform-style: preserve-3d;
+    animation: float 3s ease-in-out infinite;
 }
-[data-testid="stMetric"] {
-    background: white;
-    padding: 20px;
-    border-radius: 15px;
-    border: 1px solid #B9DDF5;
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotateY(-12deg); }
+    50% { transform: translateY(-12px) rotateY(12deg); }
 }
-[data-testid="stMetricLabel"] {
-    color: #075985 !important;
-    font-weight: bold;
+
+/* PALM */
+
+.palm {
+    position: absolute;
+    width: 155px;
+    height: 175px;
+    left: 92px;
+    top: 180px;
+    border-radius: 45px 45px 38px 38px;
+    background: linear-gradient(
+        135deg,
+        #d9f8ff,
+        #2586b5,
+        #102c54
+    );
+    border: 3px solid #61eaff;
+    box-shadow:
+        0 0 20px #00cfff,
+        inset 0 0 25px #9cecff;
+    transform: translateZ(25px);
 }
-[data-testid="stMetricValue"] {
-    color: #0369A1 !important;
+
+/* WRIST */
+
+.wrist {
+    position: absolute;
+    width: 100px;
+    height: 105px;
+    left: 120px;
+    top: 335px;
+    border-radius: 15px 15px 35px 35px;
+    background: linear-gradient(
+        90deg,
+        #12365a,
+        #7bdfff,
+        #16466e
+    );
+    border: 3px solid #42dfff;
+    box-shadow: 0 0 20px #00bfff;
 }
-h2, h3 {
-    color: #075985 !important;
+
+.wrist:after {
+    content: "";
+    position: absolute;
+    width: 70px;
+    height: 8px;
+    background: #a3f6ff;
+    left: 12px;
+    top: 35px;
+    box-shadow: 0 20px 0 #38bce8;
 }
+
+/* FINGERS */
+
+.finger {
+    position: absolute;
+    bottom: 210px;
+    width: 29px;
+    height: 145px;
+    transform-origin: bottom center;
+    transition: transform 1s ease;
+    transform-style: preserve-3d;
+}
+
+.segment {
+    width: 29px;
+    height: 43px;
+    margin-bottom: 3px;
+    border-radius: 12px;
+    background: linear-gradient(
+        90deg,
+        #103c65,
+        #a4edff,
+        #1679a7
+    );
+    border: 2px solid #65eaff;
+    box-shadow: 0 0 9px #00cfff;
+}
+
+.joint {
+    width: 23px;
+    height: 9px;
+    margin: auto;
+    border-radius: 10px;
+    background: #d2fbff;
+    box-shadow: 0 0 10px #00d9ff;
+}
+
+.index { left: 112px; }
+.middle { left: 151px; }
+.ring { left: 190px; }
+.little { left: 229px; }
+
+.closed .index { transform: rotate(65deg); }
+.closed .middle { transform: rotate(72deg); }
+.closed .ring { transform: rotate(78deg); }
+.closed .little { transform: rotate(85deg); }
+
+/* THUMB */
+
+.thumb {
+    position: absolute;
+    width: 32px;
+    height: 105px;
+    left: 65px;
+    top: 225px;
+    transform-origin: bottom center;
+    transform: rotate(45deg);
+    transition: transform 1s ease;
+}
+
+.thumb .segment {
+    height: 45px;
+}
+
+.closed .thumb {
+    transform: rotate(105deg);
+}
+
+/* LIGHT */
+
+.light {
+    position: absolute;
+    left: 158px;
+    top: 260px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #00f5ff;
+    box-shadow: 0 0 12px #00f5ff, 0 0 30px #00f5ff;
+    animation: glow 1.5s infinite alternate;
+}
+
+@keyframes glow {
+    from { opacity: .4; }
+    to { opacity: 1; }
+}
+
+/* FINGER DETAILS */
+
+.label {
+    position: absolute;
+    bottom: 12px;
+    width: 100%;
+    text-align: center;
+    color: #69eaff;
+    font-size: 13px;
+    letter-spacing: 3px;
+}
+
 </style>
-""", unsafe_allow_html=True)
+</head>
 
+<body>
 
-# Header
-st.markdown("""
-<div class="hero-header">
-    <h1>🤖 LIVE ROBOT CONTROL</h1>
-    <p>Underground Robot Navigation & Control System</p>
-    <p>Remote Movement Simulation & Battery Monitoring</p>
+<div class="scene">
+    <div class="hand POSE">
+
+        <div class="finger index">
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+        </div>
+
+        <div class="finger middle">
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+        </div>
+
+        <div class="finger ring">
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+        </div>
+
+        <div class="finger little">
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+        </div>
+
+        <div class="palm"></div>
+
+        <div class="thumb">
+            <div class="segment"></div>
+            <div class="joint"></div>
+            <div class="segment"></div>
+        </div>
+
+        <div class="light"></div>
+        <div class="wrist"></div>
+
+        <div class="label">MECHANICAL HAND</div>
+
+    </div>
 </div>
-""", unsafe_allow_html=True)
 
+</body>
+</html>
+"""
 
-@st.fragment(run_every="1s")
-def robot_live():
+html_code = html_code.replace("POSE", pose)
 
-    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+components.html(html_code, height=540, scrolling=False)
 
-    st.markdown(
-        f"### 📅 {now.strftime('%d-%m-%Y')} | "
-        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
-    )
+# ---------------- STATUS ----------------
 
-    st.divider()
+st.divider()
 
-    # Robot Metrics
-    col1, col2, col3 = st.columns(3)
+st.subheader("Mechanical Hand Status")
 
-    with col1:
-        st.metric(
-            "🔋 Battery Level",
-            f"{st.session_state.robot_battery}%"
-        )
+c1, c2, c3 = st.columns(3)
 
-    with col2:
-        st.metric(
-            "📍 X Position",
-            st.session_state.robot_x
-        )
+c1.metric("Hand Position", pose.upper())
+c2.metric("Control Mode", "Manual")
+c3.metric("System", "Active")
 
-    with col3:
-        st.metric(
-            "📍 Y Position",
-            st.session_state.robot_y
-        )
-
-    if st.session_state.robot_battery <= 0:
-        st.error("🔋 Battery Empty! Robot movement disabled.")
-        st.session_state.robot_status = "LOW BATTERY"
-
-    st.divider()
-
-    # Direction Controls
-    st.subheader("🎮 Robot Direction Control")
-
-    c1, c2, c3 = st.columns(3)
-
-    with c2:
-        if st.button("⬆️ FORWARD", use_container_width=True):
-            if st.session_state.robot_battery > 0:
-                st.session_state.robot_y += 1
-                st.session_state.robot_direction = "FORWARD"
-                st.session_state.robot_status = "MOVING"
-                st.session_state.robot_battery = max(
-                    0, st.session_state.robot_battery - 1
-                )
-                st.session_state.robot_history.append(
-                    f"{now.strftime('%I:%M:%S %p')} - FORWARD"
-                )
-
-    c1, c2, c3 = st.columns(3)
-
-    with c1:
-        if st.button("⬅️ LEFT", use_container_width=True):
-            if st.session_state.robot_battery > 0:
-                st.session_state.robot_x -= 1
-                st.session_state.robot_direction = "LEFT"
-                st.session_state.robot_status = "MOVING"
-                st.session_state.robot_battery = max(
-                    0, st.session_state.robot_battery - 1
-                )
-                st.session_state.robot_history.append(
-                    f"{now.strftime('%I:%M:%S %p')} - LEFT"
-                )
-
-    with c2:
-        if st.button("🛑 STOP", use_container_width=True):
-            st.session_state.robot_direction = "STOPPED"
-            st.session_state.robot_status = "STOPPED"
-
-    with c3:
-        if st.button("➡️ RIGHT", use_container_width=True):
-            if st.session_state.robot_battery > 0:
-                st.session_state.robot_x += 1
-                st.session_state.robot_direction = "RIGHT"
-                st.session_state.robot_status = "MOVING"
-                st.session_state.robot_battery = max(
-                    0, st.session_state.robot_battery - 1
-                )
-                st.session_state.robot_history.append(
-                    f"{now.strftime('%I:%M:%S %p')} - RIGHT"
-                )
-
-    c1, c2, c3 = st.columns(3)
-
-    with c2:
-        if st.button("⬇️ BACKWARD", use_container_width=True):
-            if st.session_state.robot_battery > 0:
-                st.session_state.robot_y -= 1
-                st.session_state.robot_direction = "BACKWARD"
-                st.session_state.robot_status = "MOVING"
-                st.session_state.robot_battery = max(
-                    0, st.session_state.robot_battery - 1
-                )
-                st.session_state.robot_history.append(
-                    f"{now.strftime('%I:%M:%S %p')} - BACKWARD"
-                )
-
-    st.divider()
-
-    # Current Status
-    st.subheader("📡 Robot Live Status")
-
-    st.write("Direction:", st.session_state.robot_direction)
-    st.write("Robot Status:", st.session_state.robot_status)
-
-    st.progress(st.session_state.robot_battery / 100)
-
-    # Movement History
-    st.subheader("📋 Movement History")
-
-    if st.session_state.robot_history:
-        for item in reversed(st.session_state.robot_history[-10:]):
-            st.write("•", item)
-    else:
-        st.info("No robot movement recorded yet.")
-
-    st.caption(
-        "Robot controls are simulated in software. "
-        "No physical robot or motors are connected."
-    )
-
-
-robot_live()
+st.info(
+    "3D Mechanical Hand Simulation - "
+    "Visual demonstration only. "
+    "Not connected to a physical robot."
+)
