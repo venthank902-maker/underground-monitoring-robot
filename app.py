@@ -380,6 +380,12 @@ camera = st.Page(
     icon="📷"
 )
 
+emergency = st.Page(
+    "pages/15_Emergency_Notification.py",
+    title="Emergency Notification",
+    icon="🚨"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -398,7 +404,8 @@ navigation = st.navigation(
         trend,
         smart_navigation,
         battery,
-        camera
+        camera,
+        emergency
     ],
     position="hidden"
 )
@@ -466,6 +473,12 @@ with st.sidebar:
     camera,
     label="Live Camera Monitoring",
     icon="📷"
+)
+
+    st.page_link(
+    emergency,
+    label="Emergency Notification",
+    icon="🚨"
 )
 
     # AI Features
