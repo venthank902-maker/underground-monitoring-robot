@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd
 import random
+import base64
+from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
@@ -86,100 +88,41 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ANIME POWER FIRE ANIMATION
-st.markdown("""
+# ANIME FIRE EFFECT
+fire_path = Path(__file__).parent / "fire.jpg"
+
+with open(fire_path, "rb") as fire_file:
+    fire_base64 = base64.b64encode(
+        fire_file.read()
+    ).decode()
+
+st.markdown(f"""
 <style>
-
-.power-fire {
-    position: fixed;
-    top: 38%;
-    left: -100%;
+.fire-frame {{
     width: 100%;
-    height: 180px;
-    z-index: 999;
-    pointer-events: none;
-    animation: fireAttack 4s ease-in-out infinite;
-}
+    height: 220px;
+    overflow: hidden;
+    border-radius: 18px;
+    position: relative;
+    margin: 15px 0;
+}}
 
-.fire-core {
-    position: absolute;
-    top: 45%;
-    left: 0;
-    width: 100%;
-    height: 55px;
-    background:
-      radial-gradient(ellipse at center,
-        white 0%,
-        #fff176 15%,
-        #ff9800 35%,
-        #ff3d00 55%,
-        transparent 75%);
-    filter: blur(9px);
-    transform: skewX(-18deg);
-}
+.fire-frame img {{
+    width: 130%;
+    height: 100%;
+    object-fit: cover;
+    animation: fireMove 5s linear infinite alternate;
+    filter: brightness(1.15) saturate(1.4);
+}}
 
-.fire-wave {
-    position: absolute;
-    top: 15%;
-    left: 0;
-    width: 100%;
-    height: 100px;
-    background:
-      radial-gradient(ellipse at center,
-        transparent 20%,
-        #ffeb3b 30%,
-        #ff5722 45%,
-        transparent 70%);
-    filter: blur(13px);
-    transform: skewX(-25deg);
-}
-
-.fire-sparks {
-    position: absolute;
-    top: 20%;
-    left: 10%;
-    width: 80%;
-    height: 100px;
-    background-image:
-      radial-gradient(circle, #fff 2px, transparent 4px),
-      radial-gradient(circle, #ffeb3b 3px, transparent 5px),
-      radial-gradient(circle, #ff5722 2px, transparent 4px);
-    background-size: 45px 35px, 65px 45px, 35px 55px;
-    animation: sparksMove 0.5s linear infinite;
-}
-
-@keyframes fireAttack {
-    0% {
-        left: -110%;
-        opacity: 0;
-        transform: scale(0.5);
-    }
-    15% {
-        opacity: 1;
-        transform: scale(1.4);
-    }
-    60% {
-        opacity: 1;
-        transform: scale(1.2);
-    }
-    100% {
-        left: 110%;
-        opacity: 0;
-        transform: scale(0.7);
-    }
-}
-
-@keyframes sparksMove {
-    from { background-position: 0 0, 0 0, 0 0; }
-    to { background-position: 100px -50px, 80px 40px, 60px -30px; }
-}
-
+@keyframes fireMove {{
+    0% {{ transform: translateX(0) scale(1.1); }}
+    100% {{ transform: translateX(-20%) scale(1.2); }}
+}}
 </style>
 
-<div class="power-fire">
-    <div class="fire-wave"></div>
-    <div class="fire-core"></div>
-    <div class="fire-sparks"></div>
+<div class="fire-frame">
+    <img src="data:image/jpeg;base64,{fire_base64}">
 </div>
 """, unsafe_allow_html=True)
 
