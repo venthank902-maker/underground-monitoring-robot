@@ -374,6 +374,12 @@ toxic_gas = st.Page(
     icon="☣️"
 )
 
+structural = st.Page(
+    "pages/18_AI_Structural_Damage.py",
+    title="AI Structural Damage Detection",
+    icon="🏗️"
+)
+
 battery = st.Page(
     "pages/13_Battery_Monitoring.py",
     title="Battery Monitoring",
@@ -418,7 +424,9 @@ navigation = st.navigation(
         battery,
         camera,
         location,
-        emergency,toxic_gas
+        emergency,
+        toxic_gas,
+        structural
     ],
     position="hidden"
 )
@@ -509,10 +517,17 @@ with st.sidebar:
     st.page_link(risk, label="AI Risk Prediction", icon="📊")
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
+    
     st.page_link(
     toxic_gas,
     label="AI Toxic Gas Detection",
     icon="☣️"
+)
+
+    st.page_link(
+    structural,
+    label="AI Structural Damage",
+    icon="🏗️"
 )
 
     # Data Analytics
