@@ -390,7 +390,8 @@ navigation = st.navigation(
         gas_prediction,
         history,
         trend,
-        smart_navigation
+        smart_navigation,
+        battery
     ],
     position="hidden"
 )
