@@ -86,99 +86,101 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Realistic Fire Animation
+# ANIME POWER FIRE ANIMATION
 st.markdown("""
-<div class="fire-scene">
-    <div class="fire-title">🔥 TEMPERATURE HEAT ZONE</div>
-    <div class="fire">
-        <div class="flame flame-one"></div>
-        <div class="flame flame-two"></div>
-        <div class="flame flame-three"></div>
-        <div class="flame flame-four"></div>
-        <div class="flame flame-five"></div>
-        <div class="fire-core"></div>
-    </div>
-    <p class="fire-caption">LIVE HEAT VISUALIZATION</p>
-</div>
-
 <style>
-.fire-scene {
-    text-align: center;
-    padding: 20px;
-}
 
-.fire-title {
-    color: #f97316;
-    font-size: 22px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.fire {
-    position: relative;
-    width: 240px;
+.power-fire {
+    position: fixed;
+    top: 38%;
+    left: -100%;
+    width: 100%;
     height: 180px;
-    margin: 15px auto;
-    filter: drop-shadow(0 0 15px #ff5a00);
+    z-index: 999;
+    pointer-events: none;
+    animation: fireAttack 4s ease-in-out infinite;
 }
-
-.flame {
-    position: absolute;
-    bottom: 15px;
-    width: 65px;
-    height: 125px;
-    border-radius: 50% 50% 25% 25%;
-    clip-path: polygon(
-        50% 0%, 65% 25%, 100% 55%,
-        85% 100%, 15% 100%, 0% 55%, 35% 25%
-    );
-    background: linear-gradient(
-        to top, #ff2500, #ff7200, #ffd000
-    );
-    transform-origin: bottom center;
-    animation: flameMove 0.65s infinite alternate;
-}
-
-.flame-one { left: 10px; height: 105px; }
-.flame-two { left: 50px; height: 145px; animation-delay: .2s; }
-.flame-three { left: 90px; height: 120px; animation-delay: .1s; }
-.flame-four { left: 130px; height: 150px; animation-delay: .3s; }
-.flame-five { left: 170px; height: 110px; animation-delay: .15s; }
 
 .fire-core {
     position: absolute;
-    bottom: 15px;
-    left: 75px;
-    width: 90px;
-    height: 65px;
-    border-radius: 50% 50% 25% 25%;
-    background: radial-gradient(
-        ellipse, #fff9b0, #ffd000, #ff7200
-    );
-    filter: blur(8px);
-    animation: coreGlow .5s infinite alternate;
+    top: 45%;
+    left: 0;
+    width: 100%;
+    height: 55px;
+    background:
+      radial-gradient(ellipse at center,
+        white 0%,
+        #fff176 15%,
+        #ff9800 35%,
+        #ff3d00 55%,
+        transparent 75%);
+    filter: blur(9px);
+    transform: skewX(-18deg);
 }
 
-@keyframes flameMove {
-    from {
-        transform: scaleY(.85) rotate(-5deg);
+.fire-wave {
+    position: absolute;
+    top: 15%;
+    left: 0;
+    width: 100%;
+    height: 100px;
+    background:
+      radial-gradient(ellipse at center,
+        transparent 20%,
+        #ffeb3b 30%,
+        #ff5722 45%,
+        transparent 70%);
+    filter: blur(13px);
+    transform: skewX(-25deg);
+}
+
+.fire-sparks {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 80%;
+    height: 100px;
+    background-image:
+      radial-gradient(circle, #fff 2px, transparent 4px),
+      radial-gradient(circle, #ffeb3b 3px, transparent 5px),
+      radial-gradient(circle, #ff5722 2px, transparent 4px);
+    background-size: 45px 35px, 65px 45px, 35px 55px;
+    animation: sparksMove 0.5s linear infinite;
+}
+
+@keyframes fireAttack {
+    0% {
+        left: -110%;
+        opacity: 0;
+        transform: scale(0.5);
     }
-    to {
-        transform: scaleY(1.15) rotate(5deg);
+    15% {
+        opacity: 1;
+        transform: scale(1.4);
+    }
+    60% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+    100% {
+        left: 110%;
+        opacity: 0;
+        transform: scale(0.7);
     }
 }
 
-@keyframes coreGlow {
-    from { opacity: .65; transform: scale(.9); }
-    to { opacity: 1; transform: scale(1.12); }
+@keyframes sparksMove {
+    from { background-position: 0 0, 0 0, 0 0; }
+    to { background-position: 100px -50px, 80px 40px, 60px -30px; }
 }
 
-.fire-caption {
-    color: #f97316;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
 </style>
+
+<div class="power-fire">
+    <div class="fire-wave"></div>
+    <div class="fire-core"></div>
+    <div class="fire-sparks"></div>
+</div>
 """, unsafe_allow_html=True)
 
 st.caption("Underground Monitoring Robot | Live Simulation")
