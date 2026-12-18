@@ -1,8 +1,6 @@
 import streamlit as st
 import pandas as pd
 import random
-import base64
-from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
@@ -88,42 +86,35 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ANIME FIRE EFFECT
-fire_path = Path(__file__).parent.parent / "fire.jpeg"
-
-with open(fire_path, "rb") as fire_file:
-    fire_base64 = base64.b64encode(
-        fire_file.read()
-    ).decode()
-
-st.markdown(f"""
-<style>
-.fire-frame {{
-    width: 100%;
-    height: 220px;
-    overflow: hidden;
-    border-radius: 18px;
-    position: relative;
-    margin: 15px 0;
-}}
-
-.fire-frame img {{
-    width: 130%;
-    height: 100%;
-    object-fit: cover;
-    animation: fireMove 5s linear infinite alternate;
-    filter: brightness(1.15) saturate(1.4);
-}}
-
-@keyframes fireMove {{
-    0% {{ transform: translateX(0) scale(1.1); }}
-    100% {{ transform: translateX(-20%) scale(1.2); }}
-}}
-</style>
-
-<div class="fire-frame">
-    <img src="data:image/jpeg;base64,{fire_base64}">
+# Fire Animation
+st.markdown("""
+<div style="text-align:center; padding:20px;">
+    <div class="fire-animation">🔥</div>
+    <h3 style="color:#F97316 !important;">
+        HIGH TEMPERATURE MONITORING
+    </h3>
 </div>
+
+<style>
+.fire-animation {
+    font-size:110px;
+    display:inline-block;
+    animation: fireFlicker 0.7s infinite alternate;
+    filter: drop-shadow(0 0 15px orange)
+            drop-shadow(0 0 30px red);
+}
+
+@keyframes fireFlicker {
+    0% {
+        transform:scale(1) rotate(-4deg);
+        filter:drop-shadow(0 0 12px orange);
+    }
+    100% {
+        transform:scale(1.15) rotate(4deg);
+        filter:drop-shadow(0 0 35px red);
+    }
+}
+</style>
 """, unsafe_allow_html=True)
 
 st.caption("Underground Monitoring Robot | Live Simulation")
