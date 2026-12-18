@@ -86,6 +86,36 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+# Fire Animation
+st.markdown("""
+<div style="text-align:center; padding:20px;">
+    <div class="fire-animation">🔥</div>
+    <h3 style="color:#F97316 !important;">
+        HIGH TEMPERATURE MONITORING
+    </h3>
+</div>
+
+<style>
+.fire-animation {
+    font-size:110px;
+    display:inline-block;
+    animation: fireFlicker 0.7s infinite alternate;
+    filter: drop-shadow(0 0 15px orange)
+            drop-shadow(0 0 30px red);
+}
+
+@keyframes fireFlicker {
+    0% {
+        transform:scale(1) rotate(-4deg);
+        filter:drop-shadow(0 0 12px orange);
+    }
+    100% {
+        transform:scale(1.15) rotate(4deg);
+        filter:drop-shadow(0 0 35px red);
+    }
+}
+</style>
+""", unsafe_allow_html=True)
 
 st.caption("Underground Monitoring Robot | Live Simulation")
 
