@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import random
@@ -20,45 +19,118 @@ if "temperature_last_record" not in st.session_state:
     st.session_state.temperature_last_record = None
 
 
-# Blue Theme
+# ---------------- FIRE BACKGROUND THEME ----------------
+
 st.markdown("""
 <style>
+
+/* Main Background */
 .stApp {
     background:
-        linear-gradient(rgba(3, 12, 28, 0.72),
-                        rgba(3, 12, 28, 0.72)),
+        linear-gradient(
+            rgba(3, 10, 25, 0.72),
+            rgba(3, 10, 25, 0.65)
+        ),
         url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23");
+
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
 }
-/* Animated Fire Background */
+
+/* Animated Fire Glow */
 .stApp::before {
     content: "";
     position: fixed;
     inset: 0;
-    z-index: 0;
     pointer-events: none;
+    z-index: 0;
+
     background:
-        radial-gradient(ellipse at 20% 90%,
-        rgba(255, 70, 0, 0.35), transparent 35%),
-        radial-gradient(ellipse at 80% 85%,
-        rgba(255, 150, 0, 0.30), transparent 35%);
-    animation: fireGlow 2s ease-in-out infinite alternate;
+        radial-gradient(
+            ellipse at 10% 100%,
+            rgba(255, 30, 0, 0.85),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 90% 100%,
+            rgba(255, 80, 0, 0.85),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(255, 150, 0, 0.65),
+            transparent 48%
+        );
+
+    animation: fireGlow 1.8s ease-in-out infinite alternate;
+}
+
+/* Moving Fire Light */
+.stApp::after {
+    content: "";
+    position: fixed;
+    left: -10%;
+    bottom: -100px;
+    width: 120%;
+    height: 260px;
+    pointer-events: none;
+    z-index: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 20% 100%,
+            rgba(255, 60, 0, 0.65),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(255, 180, 0, 0.55),
+            transparent 55%
+        ),
+        radial-gradient(
+            ellipse at 80% 100%,
+            rgba(255, 40, 0, 0.65),
+            transparent 55%
+        );
+
+    filter: blur(22px);
+    animation: fireMove 3s ease-in-out infinite alternate;
 }
 
 @keyframes fireGlow {
-    from { opacity: 0.4; }
-    to { opacity: 1; }
+    from {
+        opacity: 0.45;
+        filter: blur(10px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(25px);
+    }
 }
 
-/* Keep page content above background */
-.stApp > header,
+@keyframes fireMove {
+    from {
+        transform: translateX(-25px) scaleY(0.85);
+    }
+    to {
+        transform: translateX(25px) scaleY(1.2);
+    }
+}
+
+/* Keep Content Above Background */
+.stApp > header {
+    background: transparent;
+}
+
+[data-testid="stAppViewContainer"],
 .stApp .main {
+    background: transparent;
     position: relative;
     z-index: 1;
 }
 
+/* Header */
 .hero-header {
     background: linear-gradient(
         110deg,
@@ -69,7 +141,7 @@ st.markdown("""
     border-radius: 20px;
     color: white;
     margin-bottom: 25px;
-    box-shadow: 0 5px 18px rgba(0, 60, 100, 0.18);
+    box-shadow: 0 5px 25px rgba(255, 90, 0, 0.25);
 }
 
 .hero-header h1 {
@@ -85,12 +157,13 @@ st.markdown("""
     margin: 12px 0;
 }
 
+/* Temperature Cards */
 [data-testid="stMetric"] {
-    background: white;
+    background: rgba(255, 255, 255, 0.94);
     padding: 22px;
     border-radius: 15px;
-    border: 1px solid #B9DDF5;
-    box-shadow: 0 4px 12px rgba(0, 80, 150, 0.08);
+    border: 1px solid #FDBA74;
+    box-shadow: 0 4px 18px rgba(255, 90, 0, 0.18);
 }
 
 [data-testid="stMetricLabel"] {
@@ -106,11 +179,13 @@ st.markdown("""
 h2, h3 {
     color: #075985 !important;
 }
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# Header
+# ---------------- HEADER ----------------
+
 st.markdown("""
 <div class="hero-header">
     <h1>🌡️ LIVE TEMPERATURE MONITORING</h1>
@@ -119,11 +194,11 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-
 st.caption("Underground Monitoring Robot | Live Simulation")
 
 
-# Live Monitoring
+# ---------------- LIVE MONITORING ----------------
+
 @st.fragment(run_every="1s")
 def temperature_live():
 
@@ -149,7 +224,8 @@ def temperature_live():
 
     # Live Date and Time
     st.markdown(
-        f"### 📅 {now.strftime('%d-%m-%Y')}  |  🕒 {now.strftime('%I:%M:%S %p')} IST"
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
     st.divider()
@@ -171,7 +247,7 @@ def temperature_live():
 
     st.divider()
 
-    # Graph
+    # Live Graph
     st.subheader("📊 Live Temperature Graph")
 
     if st.session_state.temperature_history:
@@ -183,13 +259,14 @@ def temperature_live():
         st.line_chart(
             df.set_index("Time"),
             y="Temperature",
-            color="#0284C7"
+            color="#F97316"
         )
 
     # Alert Information
     if temperature > 40:
-        st.error("⚠️ Warning! Temperature exceeds the safe limit.")
-
+        st.error(
+            "⚠️ Warning! Temperature exceeds the safe limit."
+        )
     else:
         st.info(
             "Temperature is within the normal range."
