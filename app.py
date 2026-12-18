@@ -386,6 +386,12 @@ maintenance = st.Page(
     icon="🔧"
 )
 
+report = st.Page(
+    "pages/21_Daily_Weekly_Report.py",
+    title="Daily & Weekly Report",
+    icon="📅"
+)
+
 dashboard = st.Page(
     "pages/19_Real_Time_Sensor_Dashboard.py",
     title="Real-Time Sensor Dashboard",
@@ -440,7 +446,8 @@ navigation = st.navigation(
         toxic_gas,
         structural,
         dashboard,
-        maintenance
+        maintenance,
+        report
     ],
     position="hidden"
 )
@@ -571,6 +578,12 @@ with st.sidebar:
     maintenance,
     label="AI Predictive Maintenance",
     icon="🔧"
+)
+
+    st.page_link(
+    report,
+    label="Daily & Weekly Report",
+    icon="📅"
 )
 
     st.markdown("---")
