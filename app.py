@@ -380,6 +380,12 @@ structural = st.Page(
     icon="🏗️"
 )
 
+maintenance = st.Page(
+    "pages/20_AI_Predictive_Maintenance.py",
+    title="AI Predictive Maintenance",
+    icon="🔧"
+)
+
 dashboard = st.Page(
     "pages/19_Real_Time_Sensor_Dashboard.py",
     title="Real-Time Sensor Dashboard",
@@ -433,7 +439,8 @@ navigation = st.navigation(
         emergency,
         toxic_gas,
         structural,
-        dashboard
+        dashboard,
+        maintenance
     ],
     position="hidden"
 )
@@ -558,6 +565,12 @@ with st.sidebar:
     dashboard,
     label="Real-Time Sensor Dashboard",
     icon="📊"
+)
+
+    st.page_link(
+    maintenance,
+    label="AI Predictive Maintenance",
+    icon="🔧"
 )
 
     st.markdown("---")
