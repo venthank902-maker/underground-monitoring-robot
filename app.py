@@ -380,6 +380,12 @@ structural = st.Page(
     icon="🏗️"
 )
 
+dashboard = st.Page(
+    "pages/19_Real_Time_Sensor_Dashboard.py",
+    title="Real-Time Sensor Dashboard",
+    icon="📊"
+)
+
 battery = st.Page(
     "pages/13_Battery_Monitoring.py",
     title="Battery Monitoring",
@@ -426,7 +432,8 @@ navigation = st.navigation(
         location,
         emergency,
         toxic_gas,
-        structural
+        structural,
+        dashboard
     ],
     position="hidden"
 )
@@ -545,6 +552,12 @@ with st.sidebar:
     trend,
     label="AI Sensor Trend Analysis",
     icon="📈"
+)
+
+    st.page_link(
+    dashboard,
+    label="Real-Time Sensor Dashboard",
+    icon="📊"
 )
 
     st.markdown("---")
