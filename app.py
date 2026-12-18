@@ -156,6 +156,20 @@ def home_page():
         Welcome to the Underground Environmental Monitoring System
     </p>
     """, unsafe_allow_html=True)
+    st.markdown("""
+    <div style="text-align:center;padding:20px;">
+       <div style="font-size:100px;display:inline-block;animation:robotmove 2s ease-in-out infinite alternate;">🤖
+        </div>
+        <h3>Underground Robot is Active</h3>
+        <p>Monitoring Underground Environment</p>
+    </div>
+    <style>
+    @keyframes robotmove {
+        from { transform: translateX(-70px); }
+        to { transform: translateX(70px); }
+    }
+    </style>
+    """, unsafe_allow_html=True)
 
     st.markdown(f"""
     <div style="
