@@ -32,6 +32,32 @@ st.markdown("""
     background-position: center;
     background-attachment: fixed;
 }
+/* Animated Fire Background */
+.stApp::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 20% 90%,
+        rgba(255, 70, 0, 0.35), transparent 35%),
+        radial-gradient(ellipse at 80% 85%,
+        rgba(255, 150, 0, 0.30), transparent 35%);
+    animation: fireGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes fireGlow {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+}
+
+/* Keep page content above background */
+.stApp > header,
+.stApp .main {
+    position: relative;
+    z-index: 1;
+}
 
 .hero-header {
     background: linear-gradient(
