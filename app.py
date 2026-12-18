@@ -368,6 +368,12 @@ smart_navigation = st.Page(
     icon="🧭"
 )
 
+battery = st.Page(
+    "pages/13_Battery_Monitoring.py",
+    title="Battery Monitoring",
+    icon="🔋"
+)
+
 
 # ---------------- REGISTER NAVIGATION ----------------
 navigation = st.navigation(
@@ -440,6 +446,12 @@ with st.sidebar:
     smart_navigation,
     label="AI Smart Navigation",
     icon="🧭"
+)
+
+    st.page_link(
+    battery,
+    label="Battery Monitoring",
+    icon="🔋"
 )
 
     # AI Features
