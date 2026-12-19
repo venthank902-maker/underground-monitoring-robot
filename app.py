@@ -1,3 +1,4 @@
+
 import streamlit as st
 import random
 
@@ -24,7 +25,7 @@ st.markdown("""
 .stApp {
     background: #f4f7fc;
 }
-/* Keep Sidebar Title Colors Same on All Pages */
+
 section[data-testid="stSidebar"] h2 {
     color: #ffffff !important;
 }
@@ -37,31 +38,26 @@ section[data-testid="stSidebar"] p {
     color: #a9c5e8 !important;
 }
 
-/* Sidebar background */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #101d38, #172d50);
 }
 
-/* Sidebar normal text */
 section[data-testid="stSidebar"]
 [data-testid="stMarkdownContainer"] p {
     color: white !important;
 }
 
-/* System Online box */
 section[data-testid="stSidebar"] [data-testid="stAlert"] {
     background: #dcfce7 !important;
     border: 1px solid #86efac !important;
     border-radius: 10px !important;
 }
 
-/* System Online text */
 section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     color: #166534 !important;
     font-weight: 600 !important;
 }
 
-/* Custom category headings */
 .sidebar-heading {
     color: #9bb9df !important;
     font-size: 11px !important;
@@ -73,19 +69,16 @@ section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     padding-left: 5px;
 }
 
-/* Main headings */
 h1, h2, h3 {
     color: #123d70;
 }
 
-/* Input fields */
 .stTextInput input {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
     padding: 12px;
 }
 
-/* Buttons */
 .stButton button,
 .stFormSubmitButton button {
     background: linear-gradient(90deg, #1269e8, #08a5d8);
@@ -96,7 +89,6 @@ h1, h2, h3 {
     font-weight: bold;
 }
 
-/* Login card */
 .login-card {
     background: white;
     padding: 30px;
@@ -104,7 +96,6 @@ h1, h2, h3 {
     box-shadow: 0 5px 25px rgba(20, 50, 90, 0.10);
 }
 
-/* Hero section */
 .hero {
     background: linear-gradient(135deg, #10264a, #087eaa);
     color: white;
@@ -124,7 +115,6 @@ h1, h2, h3 {
     font-size: 16px;
 }
 
-/* Feature cards */
 .feature-card {
     background: white;
     padding: 20px;
@@ -156,6 +146,7 @@ def home_page():
         Welcome to the Underground Environmental Monitoring System
     </p>
     """, unsafe_allow_html=True)
+
     st.markdown("""
     <div class="robot-area">
         <div class="robot">
@@ -554,6 +545,7 @@ report = st.Page(
     icon="📅"
 )
 
+# ---------------- DEVELOPER TEAM PAGE ----------------
 developer = st.Page(
     "pages/22_Developer_Team.py",
     title="Developer Team",
@@ -659,7 +651,6 @@ with st.sidebar:
     st.page_link(gas, label="Gas", icon="🔥")
     st.page_link(alert, label="Alert", icon="🚨")
 
-   
     # Robot Operations
     st.markdown(
         '<div class="sidebar-heading">Robot Operations</div>',
@@ -668,7 +659,6 @@ with st.sidebar:
 
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
-
     st.page_link(battery, label="Battery Monitoring", icon="🔋")
     st.page_link(camera, label="Live Camera Monitoring", icon="📷")
     st.page_link(emergency, label="Emergency Notification", icon="🚨")
@@ -687,50 +677,26 @@ with st.sidebar:
     st.page_link(toxic_gas, label="AI Toxic Gas Detection", icon="☣️")
     st.page_link(structural, label="AI Structural Damage", icon="🏗️")
 
-
     # Data Analytics
     st.markdown(
         '<div class="sidebar-heading">Data Analytics</div>',
         unsafe_allow_html=True
     )
 
-    st.page_link(
-        history,
-        label="Sensor History",
-        icon="📊"
-    )
-    st.page_link(
-    trend,
-    label="AI Sensor Trend Analysis",
-    icon="📈"
-)
-
-    st.page_link(
-    dashboard,
-    label="Real-Time Sensor Dashboard",
-    icon="📊"
-)
-
-    st.page_link(
-    maintenance,
-    label="AI Predictive Maintenance",
-    icon="🔧"
-)
-
-    st.page_link(
-    report,
-    label="Daily & Weekly Report",
-    icon="📅"
-)
+    st.page_link(history, label="Sensor History", icon="📊")
+    st.page_link(trend, label="AI Sensor Trend Analysis", icon="📈")
+    st.page_link(dashboard, label="Real-Time Sensor Dashboard", icon="📊")
+    st.page_link(maintenance, label="AI Predictive Maintenance", icon="🔧")
+    st.page_link(report, label="Daily & Weekly Report", icon="📅")
 
     # Developer Team
-st.markdown("---")
+    st.markdown("---")
 
-st.page_link(
-    developer,
-    label="Developer Team",
-    icon="👩‍💻"
-)
+    st.page_link(
+        developer,
+        label="Developer Team",
+        icon="👩‍💻"
+    )
 
     st.markdown("---")
 
