@@ -7,7 +7,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- CUSTOM CSS + 3D ANIMATION ----------------
+# ---------------- CUSTOM CSS ----------------
 
 st.markdown("""
 <style>
@@ -16,7 +16,7 @@ st.markdown("""
     background: #f2f8ff;
 }
 
-/* EMERGENCY ANIMATION CONTAINER */
+/* EMERGENCY CONTAINER */
 
 .emergency-container {
     height: 300px;
@@ -32,7 +32,7 @@ st.markdown("""
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
-/* ROTATING EMERGENCY RING */
+/* EMERGENCY RING */
 
 .emergency-ring {
     position: absolute;
@@ -44,17 +44,28 @@ st.markdown("""
     box-shadow: 0 0 25px rgba(255,0,0,0.5);
 }
 
-/* 3D PROTECTION SHIELD */
+/* EMERGENCY SCAN */
+
+.emergency-scan {
+    position: absolute;
+    width: 80%;
+    height: 3px;
+    background: #ff3333;
+    box-shadow: 0 0 20px red;
+    animation: emergencyScan 3s ease-in-out infinite alternate;
+}
+
+/* 3D SHIELD */
 
 .sos-icon {
     font-size: 115px;
     z-index: 2;
+    position: relative;
     animation: shieldFloat 3s ease-in-out infinite;
     filter: drop-shadow(0 0 25px red);
-    position: relative;
 }
 
-/* MEDICAL CROSS */
+/* SHIELD CROSS */
 
 .shield-cross {
     position: absolute;
@@ -68,18 +79,7 @@ st.markdown("""
     pointer-events: none;
 }
 
-/* SCANNING LIGHT */
-
-.emergency-scan {
-    position: absolute;
-    width: 80%;
-    height: 3px;
-    background: #ff3333;
-    box-shadow: 0 0 20px red;
-    animation: emergencyScan 3s ease-in-out infinite alternate;
-}
-
-/* SHIELD FLOAT ANIMATION */
+/* ANIMATIONS */
 
 @keyframes shieldFloat {
     0% {
@@ -94,8 +94,6 @@ st.markdown("""
         transform: rotateY(-20deg) translateY(0) scale(1);
     }
 }
-
-/* ROTATING RING */
 
 @keyframes ringRotate {
     0% {
@@ -113,8 +111,6 @@ st.markdown("""
         opacity: 0.3;
     }
 }
-
-/* SCANNING ANIMATION */
 
 @keyframes emergencyScan {
     from {
@@ -139,7 +135,7 @@ st.title("🚨 Emergency Notification System")
 st.subheader("Underground Safety Alerts")
 
 
-# ---------------- 3D SHIELD ANIMATION ----------------
+# ---------------- CORRECTED 3D SHIELD HTML ----------------
 
 st.markdown("""
 <div class="emergency-container">
@@ -149,30 +145,33 @@ st.markdown("""
     <div class="emergency-scan"></div>
 
     <div class="sos-icon">
-
         🛡️
-
         <div class="shield-cross">+</div>
-
     </div>
 
 </div>
 """, unsafe_allow_html=True)
 
 
-# ---------------- ORIGINAL EMERGENCY CODE ----------------
+# ---------------- EMERGENCY INFORMATION ----------------
 
 st.info("Demo Simulation - Not connected to real sensors.")
+
+# ---------------- GAS LEVEL ----------------
 
 gas_level = st.slider(
     "Simulated Gas Level (%)",
     0, 100, 30
 )
 
+# ---------------- TEMPERATURE ----------------
+
 temperature = st.slider(
     "Simulated Temperature (°C)",
     0, 60, 30
 )
+
+# ---------------- EMERGENCY ALERT ----------------
 
 if gas_level >= 70 or temperature >= 40:
 
