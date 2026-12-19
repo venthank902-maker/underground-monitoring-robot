@@ -7,356 +7,217 @@ from zoneinfo import ZoneInfo
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
-    page_title="AI Smart Navigation",
-    page_icon="🧭",
+    page_title="Battery Monitoring",
+    page_icon="🔋",
     layout="wide"
 )
 
 # ---------------- SESSION STATE ----------------
-if "navigation_history" not in st.session_state:
-    st.session_state.navigation_history = []
+if "battery_level" not in st.session_state:
+    st.session_state.battery_level = 100.0
 
-if "navigation_distance" not in st.session_state:
-    st.session_state.navigation_distance = 100
+if "battery_history" not in st.session_state:
+    st.session_state.battery_history = []
 
-if "navigation_running" not in st.session_state:
-    st.session_state.navigation_running = True
+if "battery_running" not in st.session_state:
+    st.session_state.battery_running = True
 
-if "navigation_last_record" not in st.session_state:
-    st.session_state.navigation_last_record = None
+if "battery_last_record" not in st.session_state:
+    st.session_state.battery_last_record = datetime.now(
+        ZoneInfo("Asia/Kolkata")
+    )
 
-
-# ---------------- BLUE THEME ----------------
+# ---------------- CUSTOM CSS ----------------
 st.markdown("""
 <style>
+
 .stApp {
-    background-color: #F4F9FF;
+    background: #f2f8ff;
 }
 
-.hero-header {
-    background: linear-gradient(110deg, #102D4D, #087E99);
-    padding: 35px 28px;
-    border-radius: 20px;
+.battery-hero {
+    background: linear-gradient(120deg, #102c4c, #087e9b);
+    padding: 45px 30px;
+    border-radius: 22px;
+    color: white;
+    margin: 20px 0 30px 0;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.battery-hero h1 {
+    font-size: 35px;
+    font-weight: 800;
+}
+
+.battery-box {
+    background: linear-gradient(145deg, #092b48, #075b78);
+    padding: 35px;
+    border-radius: 22px;
+    text-align: center;
+    color: white;
     margin-bottom: 25px;
-    box-shadow: 0 5px 18px rgba(0,60,100,0.18);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
 }
 
-.hero-header h1 {
-    color: white !important;
-    font-size: 36px !important;
-    font-weight: 800 !important;
+.battery-icon {
+    font-size: 100px;
+    animation: batteryPulse 2s infinite;
 }
 
-.hero-header p {
-    color: #F0F9FF !important;
-    font-size: 15px;
+@keyframes batteryPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
 }
 
-[data-testid="stMetric"] {
+.status-box {
     background: white;
     padding: 20px;
     border-radius: 15px;
-    border: 1px solid #B9DDF5;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    margin-bottom: 15px;
 }
 
-[data-testid="stMetricLabel"] {
-    color: #075985 !important;
-    font-weight: bold;
-}
-
-[data-testid="stMetricValue"] {
-    color: #0369A1 !important;
-}
-
-h2, h3 {
-    color: #075985 !important;
-}
-
-/* 3D ROBOT SCENE */
-.robot-scene {
-    height: 370px;
-    width: 100%;
-    background: radial-gradient(
-        circle at center,
-        #164E70,
-        #0B2945 65%,
-        #071B32
-    );
-    border-radius: 22px;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    perspective: 900px;
-    margin: 20px 0;
-}
-
-.tunnel-wall {
-    position: absolute;
-    width: 90%;
-    height: 220px;
-    border: 4px solid #38BDF8;
-    border-radius: 50%;
-    transform: rotateX(65deg);
-    box-shadow: 0 0 20px #0EA5E9;
-    opacity: 0.35;
-}
-
-.tunnel-floor {
-    position: absolute;
-    width: 85%;
-    height: 100px;
-    bottom: 45px;
-    border-top: 3px dashed #38BDF8;
-    transform: rotateX(55deg);
-    opacity: 0.7;
-}
-
-.robot-3d {
-    position: relative;
-    z-index: 3;
-    font-size: 95px;
-    animation: robotMove 3s infinite ease-in-out;
-    filter: drop-shadow(0 0 20px #38BDF8);
-}
-
-.navigation-ring {
-    position: absolute;
-    width: 180px;
-    height: 180px;
-    border: 2px solid rgba(56,189,248,0.6);
-    border-radius: 50%;
-    transform: rotateX(65deg);
-    animation: ringPulse 2s infinite alternate;
-}
-
-.navigation-ring.second {
-    width: 260px;
-    height: 260px;
-    animation-delay: 0.7s;
-}
-
-.navigation-line {
-    position: absolute;
-    width: 70%;
-    height: 3px;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        #38BDF8,
-        #67E8F9,
-        transparent
-    );
-    box-shadow: 0 0 15px #38BDF8;
-    animation: pathMove 2s infinite linear;
-}
-
-.robot-label {
-    position: absolute;
-    bottom: 20px;
-    color: #BAE6FD;
-    font-size: 16px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-
-@keyframes robotMove {
-    0%,100% {
-        transform: translateX(-35px) translateY(0) rotateY(-10deg);
-    }
-    50% {
-        transform: translateX(35px) translateY(-12px) rotateY(10deg);
-    }
-}
-
-@keyframes ringPulse {
-    from {
-        transform: rotateX(65deg) scale(0.8);
-        opacity: 0.3;
-    }
-    to {
-        transform: rotateX(65deg) scale(1.15);
-        opacity: 1;
-    }
-}
-
-@keyframes pathMove {
-    from {
-        transform: translateX(-40%);
-    }
-    to {
-        transform: translateX(40%);
-    }
-}
 </style>
 """, unsafe_allow_html=True)
 
-
 # ---------------- HEADER ----------------
 st.markdown("""
-<div class="hero-header">
-<h1>🧭 AI SMART NAVIGATION</h1>
-<p>Underground Monitoring Robot</p>
-<p>Intelligent Path Planning & Autonomous Navigation Simulation</p>
+<div class="battery-hero">
+    <h1>🔋 BATTERY MONITORING SYSTEM</h1>
+    <p>Underground Monitoring Robot</p>
+    <p>Live Battery Level & Power Status Monitoring</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# ---------------- 3D ROBOT ANIMATION ----------------
-st.markdown("""
-<div class="robot-scene">
+# ---------------- LIVE BATTERY FUNCTION ----------------
+@st.fragment(run_every="2s")
+def battery_monitor():
 
-<div class="tunnel-wall"></div>
-<div class="tunnel-floor"></div>
+    if st.session_state.battery_running:
 
-<div class="navigation-ring"></div>
-<div class="navigation-ring second"></div>
-
-<div class="navigation-line"></div>
-
-<div class="robot-3d">🤖</div>
-
-<div class="robot-label">
-AI AUTONOMOUS NAVIGATION SYSTEM
-</div>
-
-</div>
-""", unsafe_allow_html=True)
-
-
-st.caption("Underground Monitoring Robot | AI Navigation Simulation")
-
-
-# ---------------- LIVE NAVIGATION ----------------
-@st.fragment(run_every="1s")
-def navigation_live():
-
-    now = datetime.now(ZoneInfo("Asia/Kolkata"))
-
-    if (
-        st.session_state.navigation_running
-        and (
-            st.session_state.navigation_last_record is None
-            or (now - st.session_state.navigation_last_record).total_seconds() >= 3
-        )
-    ):
-
-        distance = random.randint(5, 150)
-
-        st.session_state.navigation_distance = distance
-
-        if distance <= 20:
-            status = "OBSTACLE - STOP"
-        elif distance <= 50:
-            status = "ALTERNATE PATH"
-        else:
-            status = "PATH CLEAR"
-
-        st.session_state.navigation_history.append({
-            "Time": now.strftime("%I:%M:%S %p"),
-            "Distance": distance,
-            "Navigation Status": status
-        })
-
-        st.session_state.navigation_history = (
-            st.session_state.navigation_history[-30:]
+        # Software battery simulation
+        st.session_state.battery_level = max(
+            0,
+            st.session_state.battery_level - random.uniform(0.05, 0.20)
         )
 
-        st.session_state.navigation_last_record = now
+    battery = round(st.session_state.battery_level, 1)
 
-    distance = st.session_state.navigation_distance
+    # Battery status
+    if battery > 70:
+        status = "GOOD"
+        status_color = "#16a34a"
+        icon = "🟢"
+    elif battery > 30:
+        status = "MEDIUM"
+        status_color = "#eab308"
+        icon = "🟡"
+    elif battery > 15:
+        status = "LOW"
+        status_color = "#f97316"
+        icon = "🟠"
+    else:
+        status = "CRITICAL"
+        status_color = "#dc2626"
+        icon = "🔴"
 
-    st.markdown(
-        f"### 📅 {now.strftime('%d-%m-%Y')} | "
-        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
-    )
+    # ---------------- BATTERY ANIMATION ----------------
+    st.markdown(f"""
+    <div class="battery-box">
+        <div class="battery-icon">🔋</div>
+        <h1 style="font-size:55px;">{battery}%</h1>
+        <h2>BATTERY LEVEL</h2>
+        <h3 style="color:{status_color};">{icon} {status}</h3>
+        <p>Live Battery Monitoring Simulation</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    st.divider()
-
-    # NAVIGATION METRICS
+    # ---------------- METRICS ----------------
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.metric("📏 Obstacle Distance", f"{distance} cm")
+        st.metric("Battery Percentage", f"{battery}%")
 
     with col2:
         st.metric(
-            "🧭 Navigation Mode",
-            "AUTONOMOUS" if st.session_state.navigation_running else "PAUSED"
+            "Estimated Voltage",
+            f"{round(10.5 + (battery / 100) * 2.1, 2)} V"
         )
 
     with col3:
-        st.metric(
-            "📍 Path Status",
-            "CLEAR" if distance > 50 else "CHECK"
+        st.metric("Battery Status", status)
+
+    st.progress(int(battery), text=f"Battery Capacity: {battery}%")
+
+    # ---------------- ALERT ----------------
+    if battery <= 15:
+        st.error("🚨 CRITICAL BATTERY! Robot needs charging.")
+    elif battery <= 30:
+        st.warning("⚠️ Battery is low. Charging is recommended.")
+    else:
+        st.success("✅ Battery level is normal.")
+
+    # ---------------- HISTORY ----------------
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
+
+    if (
+        not st.session_state.battery_history
+        or (now - st.session_state.battery_last_record).total_seconds() >= 5
+    ):
+        st.session_state.battery_history.append({
+            "Time": now.strftime("%H:%M:%S"),
+            "Battery Level (%)": battery
+        })
+
+        st.session_state.battery_history = (
+            st.session_state.battery_history[-50:]
         )
 
-    st.divider()
+        st.session_state.battery_last_record = now
 
-    # AI NAVIGATION DECISION
-    st.subheader("🧠 AI Navigation Decision")
+    # ---------------- GRAPH ----------------
+    st.subheader("📊 Battery Level History")
 
-    if distance <= 20:
-        st.error("🚨 Obstacle very close - Simulated robot STOP.")
-
-    elif distance <= 50:
-        st.warning("⚠️ Obstacle detected - Alternative route recommended.")
-
-    else:
-        st.success("✅ Path clear - Simulated robot can continue.")
-
-    st.divider()
-
-    # NAVIGATION HISTORY
-    st.subheader("📊 Navigation Monitoring Graph")
-
-    if st.session_state.navigation_history:
-
-        df = pd.DataFrame(st.session_state.navigation_history)
-
+    if st.session_state.battery_history:
+        df = pd.DataFrame(st.session_state.battery_history)
         st.line_chart(
             df.set_index("Time"),
-            y="Distance",
-            color="#0284C7",
-            height=350
+            y="Battery Level (%)"
         )
 
-        st.subheader("📋 Navigation History")
+    # ---------------- CONTROLS ----------------
+    st.subheader("⚙️ Battery Controls")
 
-        st.dataframe(
-            df,
-            use_container_width=True,
-            hide_index=True
-        )
-
-    st.divider()
-
-    # CONTROLS
-    st.subheader("⚙️ Navigation Controls")
-
-    c1, c2 = st.columns(2)
+    c1, c2, c3 = st.columns(3)
 
     with c1:
-        if st.button("▶️ Start Navigation", use_container_width=True):
-            st.session_state.navigation_running = True
-            st.session_state.navigation_last_record = None
+        if st.button("▶️ Start Monitoring", use_container_width=True):
+            st.session_state.battery_running = True
+            st.rerun(scope="fragment")
 
     with c2:
-        if st.button("⏸️ Pause Navigation", use_container_width=True):
-            st.session_state.navigation_running = False
+        if st.button("⏸️ Pause Monitoring", use_container_width=True):
+            st.session_state.battery_running = False
+            st.rerun(scope="fragment")
 
-    if st.session_state.navigation_running:
-        st.success("AI navigation simulation is running.")
-    else:
-        st.warning("AI navigation simulation is paused.")
-
-    st.caption(
-        "Navigation updates every 3 seconds. "
-        "This is a software simulation and does not control a physical robot. "
-        "The navigation decisions use simulated distance thresholds, "
-        "not a trained AI model."
-    )
+    with c3:
+        if st.button("🔌 Recharge Battery", use_container_width=True):
+            st.session_state.battery_level = 100.0
+            st.session_state.battery_running = True
+            st.session_state.battery_history = []
+            st.session_state.battery_last_record = datetime.now(
+                ZoneInfo("Asia/Kolkata")
+            )
+            st.rerun(scope="fragment")
 
 
-navigation_live()
+battery_monitor()
+
+# ---------------- FOOTER ----------------
+st.caption(
+    "Note: Battery values are software-generated simulation data. "
+    "No physical battery sensor is connected."
+)
