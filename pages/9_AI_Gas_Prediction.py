@@ -1,11 +1,12 @@
 
 import streamlit as st
+import pandas as pd
 import streamlit.components.v1 as components
-from anomaly_model import detect_anomaly
+from gas_prediction import predict_gas_trend
 
 st.set_page_config(
-    page_title="AI Anomaly Detection",
-    page_icon="🔍",
+    page_title="AI Gas Prediction",
+    page_icon="🌫️",
     layout="wide"
 )
 
@@ -43,15 +44,15 @@ st.markdown("""
 
 st.markdown("""
 <div class="title-banner">
-    <h1>🔍 AI Anomaly Detection</h1>
-    <p>Underground Monitoring Robot | Intelligent Data Analysis</p>
+    <h1>🌫️ AI Gas Trend Prediction</h1>
+    <p>Underground Monitoring Robot | Intelligent Gas Analysis</p>
 </div>
 """, unsafe_allow_html=True)
 
 
-# ---------------- 3D ANOMALY SCANNER ----------------
+# ---------------- 3D GAS ANIMATION ----------------
 
-anomaly_animation = """
+gas_animation = """
 <!DOCTYPE html>
 <html>
 <head>
@@ -69,10 +70,10 @@ body {
     overflow: hidden;
 }
 
-.anomaly-container {
+.gas-container {
     width: 100%;
     height: 320px;
-    background: linear-gradient(135deg, #06152e, #10365c, #07546b);
+    background: linear-gradient(135deg, #06172e, #103b58, #07546b);
     border-radius: 22px;
     display: flex;
     justify-content: center;
@@ -85,31 +86,31 @@ body {
 
 /* RADAR RINGS */
 
-.anomaly-ring {
+.gas-ring {
     position: absolute;
     width: 230px;
     height: 230px;
-    border: 2px solid rgba(0, 220, 255, 0.5);
+    border: 2px solid rgba(0, 255, 200, 0.5);
     border-radius: 50%;
     animation: ringPulse 3s ease-in-out infinite;
-    box-shadow: 0 0 20px rgba(0,220,255,0.3);
+    box-shadow: 0 0 20px rgba(0,255,200,0.3);
 }
 
-.anomaly-ring.second {
+.gas-ring.second {
     width: 170px;
     height: 170px;
     animation-delay: 1s;
 }
 
-.anomaly-ring.third {
+.gas-ring.third {
     width: 110px;
     height: 110px;
     animation-delay: 2s;
 }
 
-/* SCANNING RADAR */
+/* RADAR SCANNER */
 
-.anomaly-scan {
+.gas-scan {
     position: absolute;
     width: 230px;
     height: 230px;
@@ -117,73 +118,66 @@ body {
     background: conic-gradient(
         from 0deg,
         transparent 0deg,
-        rgba(0,255,255,0.4) 50deg,
+        rgba(0,255,200,0.4) 50deg,
         transparent 100deg
     );
     animation: radarRotate 4s linear infinite;
 }
 
-/* 3D SCANNER */
+/* 3D GAS CLOUD */
 
-.scanner-wrapper {
-    width: 150px;
-    height: 150px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.gas-cloud {
     position: relative;
     z-index: 3;
-    animation: scannerFloat 3s ease-in-out infinite;
-    transform-style: preserve-3d;
-    filter: drop-shadow(0 0 20px #00d9ff);
-}
-
-.scanner-icon {
-    font-size: 110px;
+    font-size: 115px;
     line-height: 1;
+    animation: cloudFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #00e5cc)
+            drop-shadow(0 0 35px rgba(0,255,200,0.4));
 }
 
-/* DETECTION DOTS */
+/* FLOATING GAS PARTICLES */
 
-.detection-dot {
-    width: 11px;
-    height: 11px;
+.gas-particle {
     position: absolute;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
-    background: #00ffff;
-    box-shadow: 0 0 15px #00ffff;
-    animation: dotBlink 1.5s infinite alternate;
+    background: #67ffe5;
+    box-shadow: 0 0 15px #00ffe0;
+    opacity: 0;
+    animation: particleFloat 3s ease-in-out infinite;
 }
 
-.dot-one {
-    top: 15px;
-    left: 5px;
+.particle-one {
+    left: 25%;
+    top: 55%;
 }
 
-.dot-two {
-    top: 10px;
-    right: 5px;
-    animation-delay: 0.5s;
-}
-
-.dot-three {
-    bottom: 15px;
-    left: 8px;
-    animation-delay: 1s;
-}
-
-.dot-four {
-    bottom: 10px;
-    right: 8px;
+.particle-two {
+    left: 38%;
+    top: 35%;
     animation-delay: 0.7s;
 }
 
-/* SCANNER LABEL */
+.particle-three {
+    right: 28%;
+    top: 45%;
+    animation-delay: 1.2s;
+}
 
-.anomaly-label {
+.particle-four {
+    right: 38%;
+    bottom: 25%;
+    animation-delay: 1.8s;
+}
+
+/* LABEL */
+
+.gas-label {
     position: absolute;
     bottom: 22px;
-    color: #67e8f9;
+    color: #67ffe5;
     font-family: Arial, sans-serif;
     font-size: 15px;
     font-weight: bold;
@@ -192,18 +186,18 @@ body {
 
 /* ANIMATIONS */
 
-@keyframes scannerFloat {
+@keyframes cloudFloat {
 
     0% {
-        transform: rotateY(-20deg) translateY(0);
+        transform: rotateY(-18deg) translateY(0) scale(1);
     }
 
     50% {
-        transform: rotateY(20deg) translateY(-15px);
+        transform: rotateY(18deg) translateY(-18px) scale(1.1);
     }
 
     100% {
-        transform: rotateY(-20deg) translateY(0);
+        transform: rotateY(-18deg) translateY(0) scale(1);
     }
 
 }
@@ -239,16 +233,21 @@ body {
 
 }
 
-@keyframes dotBlink {
+@keyframes particleFloat {
 
-    from {
-        opacity: 0.3;
-        transform: scale(0.7);
+    0% {
+        transform: translateY(25px) scale(0.5);
+        opacity: 0;
     }
 
-    to {
+    50% {
+        transform: translateY(-20px) scale(1.2);
         opacity: 1;
-        transform: scale(1.3);
+    }
+
+    100% {
+        transform: translateY(-55px) scale(0.5);
+        opacity: 0;
     }
 
 }
@@ -259,32 +258,30 @@ body {
 
 <body>
 
-<div class="anomaly-container">
+<div class="gas-container">
 
-    <div class="anomaly-ring"></div>
+    <div class="gas-ring"></div>
 
-    <div class="anomaly-ring second"></div>
+    <div class="gas-ring second"></div>
 
-    <div class="anomaly-ring third"></div>
+    <div class="gas-ring third"></div>
 
-    <div class="anomaly-scan"></div>
+    <div class="gas-scan"></div>
 
-    <div class="scanner-wrapper">
+    <div class="gas-particle particle-one"></div>
 
-        <div class="scanner-icon">🔍</div>
+    <div class="gas-particle particle-two"></div>
 
-        <div class="detection-dot dot-one"></div>
+    <div class="gas-particle particle-three"></div>
 
-        <div class="detection-dot dot-two"></div>
+    <div class="gas-particle particle-four"></div>
 
-        <div class="detection-dot dot-three"></div>
-
-        <div class="detection-dot dot-four"></div>
-
+    <div class="gas-cloud">
+        ☁️
     </div>
 
-    <div class="anomaly-label">
-        AI ANOMALY SCANNING SYSTEM
+    <div class="gas-label">
+        AI GAS TREND ANALYSIS
     </div>
 
 </div>
@@ -294,7 +291,7 @@ body {
 """
 
 components.html(
-    anomaly_animation,
+    gas_animation,
     height=330,
     scrolling=False
 )
@@ -302,60 +299,107 @@ components.html(
 
 # ---------------- DEMO MODE ----------------
 
-st.info("DEMO MODE | Simulated environmental data analysis")
+st.info("DEMO MODE | Prediction using sample gas readings")
 
 
-# ---------------- INPUT PARAMETERS ----------------
+# ---------------- PREVIOUS GAS READINGS ----------------
 
-st.subheader("🌡️ Environmental Input Parameters")
+st.subheader("📊 Previous Gas Readings")
 
-col1, col2, col3 = st.columns(3)
+col1, col2, col3, col4, col5 = st.columns(5)
 
 with col1:
-
-    temperature = st.slider(
-        "Temperature (°C)", 0, 100, 30
-    )
+    g1 = st.number_input("Reading 1", 0, 100, 20)
 
 with col2:
-
-    humidity = st.slider(
-        "Humidity (%)", 0, 100, 50
-    )
+    g2 = st.number_input("Reading 2", 0, 100, 25)
 
 with col3:
+    g3 = st.number_input("Reading 3", 0, 100, 30)
 
-    gas = st.slider(
-        "Gas Level", 0, 100, 30
-    )
+with col4:
+    g4 = st.number_input("Reading 4", 0, 100, 35)
+
+with col5:
+    g5 = st.number_input("Reading 5", 0, 100, 40)
+
+gas_history = [g1, g2, g3, g4, g5]
 
 st.divider()
 
 
-# ---------------- AI ANOMALY ANALYSIS ----------------
+# ---------------- GAS READING HISTORY ----------------
+
+st.subheader("📈 Gas Reading History")
+
+history_df = pd.DataFrame({
+    "Reading": range(1, 6),
+    "Gas Level": gas_history
+})
+
+st.line_chart(
+    history_df.set_index("Reading")
+)
+
+st.divider()
+
+
+# ---------------- AI GAS TREND PREDICTION ----------------
 
 if st.button(
-    "🔍 Analyze with AI",
+    "🔮 Predict Gas Trend",
     use_container_width=True
 ):
 
-    st.write("AI Analysis Started...")
+    try:
 
-    result = detect_anomaly(
-        temperature,
-        humidity,
-        gas
-    )
+        predicted_gas, trend = predict_gas_trend(gas_history)
 
-    st.subheader("🤖 AI Analysis Result")
+        st.subheader("🤖 AI Prediction Result")
 
-    if result == "Anomaly Detected":
+        c1, c2 = st.columns(2)
 
-        st.error("⚠️ ANOMALY DETECTED")
+        with c1:
+            st.metric(
+                "Predicted Next Gas Level",
+                predicted_gas
+            )
 
-    else:
+        with c2:
+            st.metric(
+                "Gas Trend",
+                trend
+            )
 
-        st.success("✅ NORMAL CONDITION")
+        if trend == "Increasing":
 
-    st.write("AI Result:", result)
+            st.warning(
+                "⚠️ Gas level is showing an increasing trend."
+            )
 
+        elif trend == "Decreasing":
+
+            st.success(
+                "✅ Gas level is showing a decreasing trend."
+            )
+
+        else:
+
+            st.info(
+                "Gas level is showing a stable trend."
+            )
+
+    except Exception as e:
+
+        st.error(f"Prediction Error: {e}")
+
+
+st.divider()
+
+
+# ---------------- FOOTER ----------------
+
+st.caption(
+    "Experimental AI demonstration using entered sample readings. "
+    "Not a real gas leakage detection or safety system."
+)
