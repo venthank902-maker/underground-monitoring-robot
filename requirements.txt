@@ -2,4 +2,4 @@ streamlit
 pandas
 matplotlib
 scikit-learn
-supabasestreamlit-mic-recorder
+supabase
