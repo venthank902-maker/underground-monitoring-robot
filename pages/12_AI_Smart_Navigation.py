@@ -1,345 +1,362 @@
 
 import streamlit as st
+import pandas as pd
 import random
-import heapq
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
+# ---------------- PAGE CONFIG ----------------
 st.set_page_config(
     page_title="AI Smart Navigation",
     page_icon="🧭",
     layout="wide"
 )
 
-# ---------------- CSS ----------------
+# ---------------- SESSION STATE ----------------
+if "navigation_history" not in st.session_state:
+    st.session_state.navigation_history = []
+
+if "navigation_distance" not in st.session_state:
+    st.session_state.navigation_distance = 100
+
+if "navigation_running" not in st.session_state:
+    st.session_state.navigation_running = True
+
+if "navigation_last_record" not in st.session_state:
+    st.session_state.navigation_last_record = None
+
+
+# ---------------- BLUE THEME ----------------
 st.markdown("""
 <style>
 .stApp {
-    background: #f4f7fc;
+    background-color: #F4F9FF;
 }
-.metric-card {
+
+.hero-header {
+    background: linear-gradient(110deg, #102D4D, #087E99);
+    padding: 35px 28px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 18px rgba(0,60,100,0.18);
+}
+
+.hero-header h1 {
+    color: white !important;
+    font-size: 36px !important;
+    font-weight: 800 !important;
+}
+
+.hero-header p {
+    color: #F0F9FF !important;
+    font-size: 15px;
+}
+
+[data-testid="stMetric"] {
     background: white;
-    padding: 18px;
-    border-radius: 14px;
-    border: 1px solid #dce8f5;
-    box-shadow: 0 3px 12px rgba(20,50,90,0.06);
+    padding: 20px;
+    border-radius: 15px;
+    border: 1px solid #B9DDF5;
 }
-.metric-title {
-    color: #64748b;
-    font-size: 14px;
-}
-.metric-value {
-    color: #123d70;
-    font-size: 25px;
+
+[data-testid="stMetricLabel"] {
+    color: #075985 !important;
     font-weight: bold;
+}
+
+[data-testid="stMetricValue"] {
+    color: #0369A1 !important;
+}
+
+h2, h3 {
+    color: #075985 !important;
+}
+
+/* 3D ROBOT SCENE */
+.robot-scene {
+    height: 370px;
+    width: 100%;
+    background: radial-gradient(
+        circle at center,
+        #164E70,
+        #0B2945 65%,
+        #071B32
+    );
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 900px;
+    margin: 20px 0;
+}
+
+.tunnel-wall {
+    position: absolute;
+    width: 90%;
+    height: 220px;
+    border: 4px solid #38BDF8;
+    border-radius: 50%;
+    transform: rotateX(65deg);
+    box-shadow: 0 0 20px #0EA5E9;
+    opacity: 0.35;
+}
+
+.tunnel-floor {
+    position: absolute;
+    width: 85%;
+    height: 100px;
+    bottom: 45px;
+    border-top: 3px dashed #38BDF8;
+    transform: rotateX(55deg);
+    opacity: 0.7;
+}
+
+.robot-3d {
+    position: relative;
+    z-index: 3;
+    font-size: 95px;
+    animation: robotMove 3s infinite ease-in-out;
+    filter: drop-shadow(0 0 20px #38BDF8);
+}
+
+.navigation-ring {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 2px solid rgba(56,189,248,0.6);
+    border-radius: 50%;
+    transform: rotateX(65deg);
+    animation: ringPulse 2s infinite alternate;
+}
+
+.navigation-ring.second {
+    width: 260px;
+    height: 260px;
+    animation-delay: 0.7s;
+}
+
+.navigation-line {
+    position: absolute;
+    width: 70%;
+    height: 3px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #38BDF8,
+        #67E8F9,
+        transparent
+    );
+    box-shadow: 0 0 15px #38BDF8;
+    animation: pathMove 2s infinite linear;
+}
+
+.robot-label {
+    position: absolute;
+    bottom: 20px;
+    color: #BAE6FD;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+@keyframes robotMove {
+    0%,100% {
+        transform: translateX(-35px) translateY(0) rotateY(-10deg);
+    }
+    50% {
+        transform: translateX(35px) translateY(-12px) rotateY(10deg);
+    }
+}
+
+@keyframes ringPulse {
+    from {
+        transform: rotateX(65deg) scale(0.8);
+        opacity: 0.3;
+    }
+    to {
+        transform: rotateX(65deg) scale(1.15);
+        opacity: 1;
+    }
+}
+
+@keyframes pathMove {
+    from {
+        transform: translateX(-40%);
+    }
+    to {
+        transform: translateX(40%);
+    }
 }
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- SESSION STATE ----------------
-if "nav_grid" not in st.session_state:
-    st.session_state.nav_grid = [
-        [0,0,0,0,0,0,0,0],
-        [0,1,1,0,0,1,0,0],
-        [0,0,0,0,0,1,0,0],
-        [1,1,0,1,0,0,0,1],
-        [0,0,0,1,0,1,0,0],
-        [0,1,0,0,0,0,0,0],
-        [0,0,0,1,1,0,1,0],
-        [0,0,0,0,0,0,0,0]
-    ]
-
-if "nav_path" not in st.session_state:
-    st.session_state.nav_path = []
-
-if "nav_status" not in st.session_state:
-    st.session_state.nav_status = "Ready"
-
-if "nav_position" not in st.session_state:
-    st.session_state.nav_position = (0, 0)
-
-if "nav_step" not in st.session_state:
-    st.session_state.nav_step = 0
-
-
-# ---------------- PATH FINDING ----------------
-def find_path(grid, start, goal):
-
-    rows = len(grid)
-    cols = len(grid[0])
-
-    queue = [(0, start)]
-    visited = set()
-    parent = {}
-    cost = {start: 0}
-
-    while queue:
-
-        _, current = heapq.heappop(queue)
-
-        if current in visited:
-            continue
-
-        visited.add(current)
-
-        if current == goal:
-            break
-
-        r, c = current
-
-        neighbors = [
-            (r+1, c),
-            (r-1, c),
-            (r, c+1),
-            (r, c-1)
-        ]
-
-        for nr, nc in neighbors:
-
-            if not (0 <= nr < rows and 0 <= nc < cols):
-                continue
-
-            if grid[nr][nc] == 1:
-                continue
-
-            new_cost = cost[current] + 1
-
-            if (nr, nc) not in cost or new_cost < cost[(nr, nc)]:
-
-                cost[(nr, nc)] = new_cost
-                parent[(nr, nc)] = current
-
-                heuristic = abs(nr-goal[0]) + abs(nc-goal[1])
-
-                heapq.heappush(
-                    queue,
-                    (new_cost + heuristic, (nr, nc))
-                )
-
-    if goal not in cost:
-        return []
-
-    path = []
-    current = goal
-
-    while current != start:
-        path.append(current)
-        current = parent[current]
-
-    path.append(start)
-    path.reverse()
-
-    return path
-
 
 # ---------------- HEADER ----------------
-st.title("🧭 AI-Based Smart Robot Navigation")
+st.markdown("""
+<div class="hero-header">
+<h1>🧭 AI SMART NAVIGATION</h1>
+<p>Underground Monitoring Robot</p>
+<p>Intelligent Path Planning & Autonomous Navigation Simulation</p>
+</div>
+""", unsafe_allow_html=True)
 
-st.caption(
-    "Software-based autonomous underground robot navigation simulation"
-)
 
-st.info(
-    "The robot uses A* pathfinding to find a route while avoiding simulated obstacles."
-)
+# ---------------- 3D ROBOT ANIMATION ----------------
+st.markdown("""
+<div class="robot-scene">
 
-# ---------------- SETTINGS ----------------
-st.subheader("⚙️ Navigation Settings")
+<div class="tunnel-wall"></div>
+<div class="tunnel-floor"></div>
 
-col1, col2 = st.columns(2)
+<div class="navigation-ring"></div>
+<div class="navigation-ring second"></div>
 
-with col1:
-    start_row = st.selectbox(
-        "Start Row",
-        range(8),
-        index=0
-    )
+<div class="navigation-line"></div>
 
-    start_col = st.selectbox(
-        "Start Column",
-        range(8),
-        index=0
-    )
+<div class="robot-3d">🤖</div>
 
-with col2:
-    goal_row = st.selectbox(
-        "Destination Row",
-        range(8),
-        index=7
-    )
+<div class="robot-label">
+AI AUTONOMOUS NAVIGATION SYSTEM
+</div>
 
-    goal_col = st.selectbox(
-        "Destination Column",
-        range(8),
-        index=7
-    )
+</div>
+""", unsafe_allow_html=True)
 
-start = (start_row, start_col)
-goal = (goal_row, goal_col)
 
-# ---------------- GENERATE PATH ----------------
-if st.button("🔍 Find Safe Path", use_container_width=True):
+st.caption("Underground Monitoring Robot | AI Navigation Simulation")
 
-    grid = st.session_state.nav_grid
 
-    if grid[start[0]][start[1]] == 1:
-        st.error("Start position contains an obstacle.")
+# ---------------- LIVE NAVIGATION ----------------
+@st.fragment(run_every="1s")
+def navigation_live():
 
-    elif grid[goal[0]][goal[1]] == 1:
-        st.error("Destination contains an obstacle.")
+    now = datetime.now(ZoneInfo("Asia/Kolkata"))
 
-    else:
-        path = find_path(grid, start, goal)
+    if (
+        st.session_state.navigation_running
+        and (
+            st.session_state.navigation_last_record is None
+            or (now - st.session_state.navigation_last_record).total_seconds() >= 3
+        )
+    ):
 
-        if path:
-            st.session_state.nav_path = path
-            st.session_state.nav_position = start
-            st.session_state.nav_step = 0
-            st.session_state.nav_status = "Path Found"
-            st.success("Safe path successfully generated!")
+        distance = random.randint(5, 150)
 
+        st.session_state.navigation_distance = distance
+
+        if distance <= 20:
+            status = "OBSTACLE - STOP"
+        elif distance <= 50:
+            status = "ALTERNATE PATH"
         else:
-            st.session_state.nav_path = []
-            st.session_state.nav_status = "No Path Available"
-            st.error("No safe path found.")
+            status = "PATH CLEAR"
 
+        st.session_state.navigation_history.append({
+            "Time": now.strftime("%I:%M:%S %p"),
+            "Distance": distance,
+            "Navigation Status": status
+        })
 
-# ---------------- ROBOT MOVEMENT ----------------
-if st.session_state.nav_path:
-
-    st.subheader("🤖 Robot Movement")
-
-    if st.button("▶️ Move Robot One Step", use_container_width=True):
-
-        path = st.session_state.nav_path
-
-        if st.session_state.nav_step < len(path) - 1:
-
-            st.session_state.nav_step += 1
-
-            st.session_state.nav_position = path[
-                st.session_state.nav_step
-            ]
-
-            if st.session_state.nav_step == len(path) - 1:
-                st.session_state.nav_status = "Destination Reached"
-            else:
-                st.session_state.nav_status = "Moving"
-
-        st.rerun()
-
-    if st.button("⏩ Auto Complete Journey", use_container_width=True):
-
-        st.session_state.nav_step = len(st.session_state.nav_path) - 1
-
-        st.session_state.nav_position = st.session_state.nav_path[-1]
-
-        st.session_state.nav_status = "Destination Reached"
-
-        st.rerun()
-
-
-# ---------------- GRID VISUALIZATION ----------------
-st.markdown("---")
-st.subheader("🗺️ Underground Navigation Map")
-
-grid = st.session_state.nav_grid
-path = st.session_state.nav_path
-position = st.session_state.nav_position
-
-for r in range(8):
-
-    cols = st.columns(8)
-
-    for c in range(8):
-
-        cell = (r, c)
-
-        if cell == position:
-            symbol = "🤖"
-            color = "#dbeafe"
-
-        elif cell == start:
-            symbol = "🟢"
-            color = "#dcfce7"
-
-        elif cell == goal:
-            symbol = "🏁"
-            color = "#fef3c7"
-
-        elif grid[r][c] == 1:
-            symbol = "🧱"
-            color = "#fee2e2"
-
-        elif cell in path:
-            symbol = "🟡"
-            color = "#fef9c3"
-
-        else:
-            symbol = "⬜"
-            color = "#ffffff"
-
-        cols[c].markdown(
-            f"""
-            <div style="
-                background:{color};
-                border:1px solid #cbd5e1;
-                border-radius:8px;
-                height:48px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                font-size:22px;
-                margin:2px;">
-                {symbol}
-            </div>
-            """,
-            unsafe_allow_html=True
+        st.session_state.navigation_history = (
+            st.session_state.navigation_history[-30:]
         )
 
+        st.session_state.navigation_last_record = now
 
-# ---------------- STATUS ----------------
-st.markdown("---")
-st.subheader("📡 Navigation Status")
+    distance = st.session_state.navigation_distance
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.metric(
-        "Robot Status",
-        st.session_state.nav_status
+    st.markdown(
+        f"### 📅 {now.strftime('%d-%m-%Y')} | "
+        f"🕒 {now.strftime('%I:%M:%S %p')} IST"
     )
 
-with col2:
-    st.metric(
-        "Current Position",
-        str(st.session_state.nav_position)
+    st.divider()
+
+    # NAVIGATION METRICS
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric("📏 Obstacle Distance", f"{distance} cm")
+
+    with col2:
+        st.metric(
+            "🧭 Navigation Mode",
+            "AUTONOMOUS" if st.session_state.navigation_running else "PAUSED"
+        )
+
+    with col3:
+        st.metric(
+            "📍 Path Status",
+            "CLEAR" if distance > 50 else "CHECK"
+        )
+
+    st.divider()
+
+    # AI NAVIGATION DECISION
+    st.subheader("🧠 AI Navigation Decision")
+
+    if distance <= 20:
+        st.error("🚨 Obstacle very close - Simulated robot STOP.")
+
+    elif distance <= 50:
+        st.warning("⚠️ Obstacle detected - Alternative route recommended.")
+
+    else:
+        st.success("✅ Path clear - Simulated robot can continue.")
+
+    st.divider()
+
+    # NAVIGATION HISTORY
+    st.subheader("📊 Navigation Monitoring Graph")
+
+    if st.session_state.navigation_history:
+
+        df = pd.DataFrame(st.session_state.navigation_history)
+
+        st.line_chart(
+            df.set_index("Time"),
+            y="Distance",
+            color="#0284C7",
+            height=350
+        )
+
+        st.subheader("📋 Navigation History")
+
+        st.dataframe(
+            df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    st.divider()
+
+    # CONTROLS
+    st.subheader("⚙️ Navigation Controls")
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+        if st.button("▶️ Start Navigation", use_container_width=True):
+            st.session_state.navigation_running = True
+            st.session_state.navigation_last_record = None
+
+    with c2:
+        if st.button("⏸️ Pause Navigation", use_container_width=True):
+            st.session_state.navigation_running = False
+
+    if st.session_state.navigation_running:
+        st.success("AI navigation simulation is running.")
+    else:
+        st.warning("AI navigation simulation is paused.")
+
+    st.caption(
+        "Navigation updates every 3 seconds. "
+        "This is a software simulation and does not control a physical robot. "
+        "The navigation decisions use simulated distance thresholds, "
+        "not a trained AI model."
     )
 
-with col3:
-    st.metric(
-        "Path Distance",
-        max(len(path)-1, 0)
-    )
 
-# ---------------- LEGEND ----------------
-st.markdown("""
-**Map Legend**
-
-- 🤖 Robot Position
-- 🟢 Starting Point
-- 🏁 Destination
-- 🧱 Obstacle
-- 🟡 Calculated Path
-- ⬜ Free Space
-""")
-
-# ---------------- RESET ----------------
-st.markdown("---")
-
-if st.button("🔄 Reset Navigation", use_container_width=True):
-
-    st.session_state.nav_path = []
-    st.session_state.nav_step = 0
-    st.session_state.nav_position = (0, 0)
-    st.session_state.nav_status = "Ready"
-
-    st.rerun()
+navigation_live()
