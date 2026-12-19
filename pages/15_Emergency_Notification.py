@@ -16,6 +16,8 @@ st.markdown("""
     background: #f2f8ff;
 }
 
+/* EMERGENCY CONTAINER */
+
 .emergency-container {
     height: 300px;
     background: linear-gradient(135deg, #071c35, #123c60);
@@ -42,13 +44,30 @@ st.markdown("""
     box-shadow: 0 0 25px rgba(255,0,0,0.5);
 }
 
-/* SHIELD ICON */
+/* RED SHIELD */
 
 .shield-icon {
-    font-size: 125px;
+    width: 135px;
+    height: 155px;
     z-index: 2;
+    position: relative;
     animation: shieldFloat 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px #ff2222);
+    filter: drop-shadow(0 0 18px #ff0000)
+            drop-shadow(0 0 35px rgba(255,0,0,0.6));
+}
+
+/* SHIELD SVG */
+
+.shield-icon svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* RED PLUS INSIDE SHIELD */
+
+.shield-plus {
+    fill: #ff0000;
 }
 
 /* SCANNING LINE */
@@ -62,7 +81,7 @@ st.markdown("""
     animation: emergencyScan 3s ease-in-out infinite alternate;
 }
 
-/* SHIELD ANIMATION */
+/* SHIELD 3D ANIMATION */
 
 @keyframes shieldFloat {
     0% {
@@ -97,7 +116,7 @@ st.markdown("""
     }
 }
 
-/* SCAN ANIMATION */
+/* SCANNING ANIMATION */
 
 @keyframes emergencyScan {
     from {
@@ -122,15 +141,70 @@ st.title("🚨 Emergency Notification System")
 st.subheader("Underground Safety Alerts")
 
 
-# ---------------- 3D SHIELD ANIMATION ----------------
+# ---------------- RED 3D SHIELD ANIMATION ----------------
 
-emergency_html = (
-    '<div class="emergency-container">'
-    '<div class="emergency-ring"></div>'
-    '<div class="emergency-scan"></div>'
-    '<div class="shield-icon">🛡️</div>'
-    '</div>'
-)
+emergency_html = """
+<div class="emergency-container">
+
+    <div class="emergency-ring"></div>
+
+    <div class="emergency-scan"></div>
+
+    <div class="shield-icon">
+
+        <svg viewBox="0 0 120 140"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <defs>
+                <linearGradient id="redShield"
+                    x1="0%" y1="0%" x2="100%" y2="100%">
+
+                    <stop offset="0%" stop-color="#ff7777"/>
+                    <stop offset="50%" stop-color="#ff0000"/>
+                    <stop offset="100%" stop-color="#990000"/>
+
+                </linearGradient>
+            </defs>
+
+            <!-- RED SHIELD -->
+
+            <path
+                d="M60 5
+                   L110 25
+                   L105 80
+                   Q95 120 60 135
+                   Q25 120 15 80
+                   L10 25 Z"
+                fill="url(#redShield)"
+                stroke="#ffaaaa"
+                stroke-width="4"
+                stroke-linejoin="round"
+            />
+
+            <!-- RED PLUS INSIDE SHIELD -->
+
+            <path
+                class="shield-plus"
+                d="M52 38
+                   H68
+                   V58
+                   H88
+                   V74
+                   H68
+                   V94
+                   H52
+                   V74
+                   H32
+                   V58
+                   H52 Z"
+            />
+
+        </svg>
+
+    </div>
+
+</div>
+"""
 
 st.markdown(emergency_html, unsafe_allow_html=True)
 
@@ -139,15 +213,24 @@ st.markdown(emergency_html, unsafe_allow_html=True)
 
 st.info("Demo Simulation - Not connected to real sensors.")
 
+
+# ---------------- GAS LEVEL ----------------
+
 gas_level = st.slider(
     "Simulated Gas Level (%)",
     0, 100, 30
 )
 
+
+# ---------------- TEMPERATURE ----------------
+
 temperature = st.slider(
     "Simulated Temperature (°C)",
     0, 60, 30
 )
+
+
+# ---------------- EMERGENCY ALERT ----------------
 
 if gas_level >= 70 or temperature >= 40:
 
