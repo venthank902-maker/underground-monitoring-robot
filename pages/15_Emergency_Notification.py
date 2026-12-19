@@ -16,8 +16,6 @@ st.markdown("""
     background: #f2f8ff;
 }
 
-/* EMERGENCY CONTAINER */
-
 .emergency-container {
     height: 300px;
     background: linear-gradient(135deg, #071c35, #123c60);
@@ -32,19 +30,28 @@ st.markdown("""
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
-/* EMERGENCY RING */
+/* ROTATING RING */
 
 .emergency-ring {
     position: absolute;
     width: 220px;
     height: 220px;
-    border: 3px solid rgba(255, 50, 50, 0.5);
+    border: 3px solid rgba(255,50,50,0.5);
     border-radius: 50%;
     animation: ringRotate 5s linear infinite;
     box-shadow: 0 0 25px rgba(255,0,0,0.5);
 }
 
-/* EMERGENCY SCAN */
+/* SHIELD ICON */
+
+.shield-icon {
+    font-size: 125px;
+    z-index: 2;
+    animation: shieldFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px #ff2222);
+}
+
+/* SCANNING LINE */
 
 .emergency-scan {
     position: absolute;
@@ -55,45 +62,23 @@ st.markdown("""
     animation: emergencyScan 3s ease-in-out infinite alternate;
 }
 
-/* 3D SHIELD */
-
-.sos-icon {
-    font-size: 115px;
-    z-index: 2;
-    position: relative;
-    animation: shieldFloat 3s ease-in-out infinite;
-    filter: drop-shadow(0 0 25px red);
-}
-
-/* SHIELD CROSS */
-
-.shield-cross {
-    position: absolute;
-    top: 39px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 43px;
-    font-weight: bold;
-    color: white;
-    text-shadow: 0 0 15px red;
-    pointer-events: none;
-}
-
-/* ANIMATIONS */
+/* SHIELD ANIMATION */
 
 @keyframes shieldFloat {
     0% {
-        transform: rotateY(-20deg) translateY(0) scale(1);
+        transform: rotateY(-25deg) translateY(0) scale(1);
     }
 
     50% {
-        transform: rotateY(20deg) translateY(-15px) scale(1.1);
+        transform: rotateY(25deg) translateY(-18px) scale(1.12);
     }
 
     100% {
-        transform: rotateY(-20deg) translateY(0) scale(1);
+        transform: rotateY(-25deg) translateY(0) scale(1);
     }
 }
+
+/* RING ANIMATION */
 
 @keyframes ringRotate {
     0% {
@@ -111,6 +96,8 @@ st.markdown("""
         opacity: 0.3;
     }
 }
+
+/* SCAN ANIMATION */
 
 @keyframes emergencyScan {
     from {
@@ -135,43 +122,32 @@ st.title("🚨 Emergency Notification System")
 st.subheader("Underground Safety Alerts")
 
 
-# ---------------- CORRECTED 3D SHIELD HTML ----------------
+# ---------------- 3D SHIELD ANIMATION ----------------
 
-st.markdown("""
-<div class="emergency-container">
+emergency_html = (
+    '<div class="emergency-container">'
+    '<div class="emergency-ring"></div>'
+    '<div class="emergency-scan"></div>'
+    '<div class="shield-icon">🛡️</div>'
+    '</div>'
+)
 
-    <div class="emergency-ring"></div>
-
-    <div class="emergency-scan"></div>
-
-    <div class="sos-icon">
-        🛡️
-        <div class="shield-cross">+</div>
-    </div>
-
-</div>
-""", unsafe_allow_html=True)
+st.markdown(emergency_html, unsafe_allow_html=True)
 
 
 # ---------------- EMERGENCY INFORMATION ----------------
 
 st.info("Demo Simulation - Not connected to real sensors.")
 
-# ---------------- GAS LEVEL ----------------
-
 gas_level = st.slider(
     "Simulated Gas Level (%)",
     0, 100, 30
 )
 
-# ---------------- TEMPERATURE ----------------
-
 temperature = st.slider(
     "Simulated Temperature (°C)",
     0, 60, 30
 )
-
-# ---------------- EMERGENCY ALERT ----------------
 
 if gas_level >= 70 or temperature >= 40:
 
