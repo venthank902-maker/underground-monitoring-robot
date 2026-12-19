@@ -652,6 +652,7 @@ with st.sidebar:
     st.page_link(gas, label="Gas", icon="🔥")
     st.page_link(alert, label="Alert", icon="🚨")
 
+   
     # Robot Operations
     st.markdown(
         '<div class="sidebar-heading">Robot Operations</div>',
@@ -661,31 +662,10 @@ with st.sidebar:
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
 
-   
-
-    st.page_link(
-    battery,
-    label="Battery Monitoring",
-    icon="🔋"
-
-    )
-    st.page_link(
-    camera,
-    label="Live Camera Monitoring",
-    icon="📷"
-)
-
-    st.page_link(
-    emergency,
-    label="Emergency Notification",
-    icon="🚨"
-)
-
-    st.page_link(
-    location,
-    label="Robot Location Tracking",
-    icon="🧭"
-)
+    st.page_link(battery, label="Battery Monitoring", icon="🔋")
+    st.page_link(camera, label="Live Camera Monitoring", icon="📷")
+    st.page_link(emergency, label="Emergency Notification", icon="🚨")
+    st.page_link(location, label="Robot Location Tracking", icon="🧭")
 
     # AI Features
     st.markdown(
@@ -693,26 +673,13 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
+    st.page_link(smart_navigation, label="AI Smart Navigation", icon="🧭")
     st.page_link(risk, label="AI Risk Prediction", icon="📊")
     st.page_link(anomaly, label="AI Anomaly Detection", icon="🔍")
     st.page_link(gas_prediction, label="AI Gas Prediction", icon="📈")
-    
-    st.page_link(
-    toxic_gas,
-    label="AI Toxic Gas Detection",
-    icon="☣️"
-)
+    st.page_link(toxic_gas, label="AI Toxic Gas Detection", icon="☣️")
+    st.page_link(structural, label="AI Structural Damage", icon="🏗️")
 
-    st.page_link(
-    structural,
-    label="AI Structural Damage",
-    icon="🏗️"
-)
-     st.page_link(
-    smart_navigation,
-    label="AI Smart Navigation",
-    icon="🧭"
-)
 
     # Data Analytics
     st.markdown(
