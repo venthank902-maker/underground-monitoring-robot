@@ -661,11 +661,7 @@ with st.sidebar:
     st.page_link(robot, label="Robot Control", icon="🤖")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
 
-    st.page_link(
-    smart_navigation,
-    label="AI Smart Navigation",
-    icon="🧭"
-)
+   
 
     st.page_link(
     battery,
@@ -711,6 +707,11 @@ with st.sidebar:
     structural,
     label="AI Structural Damage",
     icon="🏗️"
+)
+     st.page_link(
+    smart_navigation,
+    label="AI Smart Navigation",
+    icon="🧭"
 )
 
     # Data Analytics
