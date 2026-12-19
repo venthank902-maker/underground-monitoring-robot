@@ -554,11 +554,9 @@ report = st.Page(
     icon="📅"
 )
 
-st.markdown("---")
-
-st.page_link(
+developer = st.Page(
     "pages/22_Developer_Team.py",
-    label="Developer Team",
+    title="Developer Team",
     icon="👩‍💻"
 )
 
@@ -617,7 +615,8 @@ navigation = st.navigation(
         structural,
         dashboard,
         maintenance,
-        report
+        report,
+        developer
     ],
     position="hidden"
 )
@@ -722,6 +721,15 @@ with st.sidebar:
     report,
     label="Daily & Weekly Report",
     icon="📅"
+)
+
+    # Developer Team
+st.markdown("---")
+
+st.page_link(
+    developer,
+    label="Developer Team",
+    icon="👩‍💻"
 )
 
     st.markdown("---")
