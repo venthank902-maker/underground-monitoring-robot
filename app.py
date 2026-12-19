@@ -554,6 +554,14 @@ report = st.Page(
     icon="📅"
 )
 
+st.markdown("---")
+
+st.page_link(
+    "pages/22_Developer_Team.py",
+    label="Developer Team",
+    icon="👩‍💻"
+)
+
 dashboard = st.Page(
     "pages/19_Real_Time_Sensor_Dashboard.py",
     title="Real-Time Sensor Dashboard",
