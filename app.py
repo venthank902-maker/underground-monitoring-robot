@@ -552,6 +552,12 @@ developer = st.Page(
     icon="👩‍💻"
 )
 
+help_guide = st.Page(
+    "pages/23_Help_User_Guide.py",
+    title="Help & User Guide",
+    icon="❓"
+)
+
 dashboard = st.Page(
     "pages/19_Real_Time_Sensor_Dashboard.py",
     title="Real-Time Sensor Dashboard",
@@ -608,7 +614,8 @@ navigation = st.navigation(
         dashboard,
         maintenance,
         report,
-        developer
+        developer,
+        help_guide
     ],
     position="hidden"
 )
@@ -697,6 +704,12 @@ with st.sidebar:
         label="Developer Team",
         icon="👩‍💻"
     )
+
+    st.page_link(
+    help_guide,
+    label="Help & User Guide",
+    icon="❓"
+)
 
     st.markdown("---")
 
