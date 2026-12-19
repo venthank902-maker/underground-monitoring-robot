@@ -2,22 +2,49 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+import streamlit.components.v1 as components
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from sensors import get_sensor_data
 
 # ---------------- PAGE CONFIG ----------------
+
 st.set_page_config(
     page_title="AI Sensor Trend Analysis",
     page_icon="📈",
     layout="wide"
 )
 
-# ---------------- CSS ----------------
+# ---------------- BLUE HEADING THEME ----------------
+
 st.markdown("""
 <style>
+
 .stApp {
     background: #f4f7fc;
+}
+
+.title-banner {
+    background: linear-gradient(
+        90deg,
+        #071a36,
+        #123d70,
+        #087e8b
+    );
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.title-banner h1 {
+    color: white !important;
+    margin: 0;
+    font-size: 34px;
+}
+
+.title-banner p {
+    color: #dcecff;
+    margin: 10px 0 0 0;
 }
 
 .metric-card {
@@ -43,7 +70,381 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+# ---------------- HEADER ----------------
+
+st.markdown("""
+<div class="title-banner">
+    <h1>📈 AI-Based Sensor Trend Analysis</h1>
+    <p>Underground Monitoring Robot | Intelligent Sensor Trend Prediction</p>
+</div>
+""", unsafe_allow_html=True)
+
+
+# ---------------- 3D PREDICTIVE DATA ANIMATION ----------------
+
+trend_animation = """
+<!DOCTYPE html>
+<html>
+<head>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    overflow: hidden;
+}
+
+.trend-scene {
+    width: 100%;
+    height: 350px;
+    background:
+        radial-gradient(ellipse at center, #16466d 0%, #0b2949 50%, #06152e 100%);
+    border-radius: 22px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1000px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+/* DIGITAL GRID */
+
+.trend-grid {
+    position: absolute;
+    width: 150%;
+    height: 180px;
+    bottom: -75px;
+    background-image:
+        linear-gradient(rgba(0,220,255,0.2) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,220,255,0.2) 1px, transparent 1px);
+    background-size: 35px 35px;
+    transform: rotateX(65deg);
+    animation: gridMove 5s linear infinite;
+}
+
+/* CENTRAL DATA CORE */
+
+.core-wrapper {
+    position: relative;
+    width: 190px;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    animation: coreFloat 3s ease-in-out infinite;
+    z-index: 4;
+}
+
+.data-core {
+    width: 110px;
+    height: 110px;
+    border-radius: 25px;
+    background: linear-gradient(
+        145deg,
+        #25d9f0,
+        #1266a4,
+        #092e63
+    );
+    border: 3px solid #75f5ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 50px;
+    box-shadow:
+        0 0 20px #00dfff,
+        inset 0 0 20px rgba(255,255,255,0.25);
+    transform: rotateX(15deg) rotateY(20deg);
+    animation: coreRotate 7s linear infinite;
+}
+
+/* INNER CORE LIGHT */
+
+.core-light {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 20px #ffffff, 0 0 35px #00eaff;
+    animation: coreBlink 1s infinite alternate;
+}
+
+/* ORBIT RINGS */
+
+.orbit {
+    position: absolute;
+    width: 225px;
+    height: 90px;
+    border: 2px solid rgba(0, 230, 255, 0.8);
+    border-radius: 50%;
+    transform: rotateX(65deg);
+    box-shadow: 0 0 12px rgba(0,220,255,0.4);
+}
+
+.orbit-one {
+    animation: orbitRotate 5s linear infinite;
+}
+
+.orbit-two {
+    width: 250px;
+    height: 105px;
+    border-color: rgba(0,255,190,0.8);
+    transform: rotateX(65deg) rotateZ(60deg);
+    animation: orbitRotateTwo 7s linear infinite;
+}
+
+.orbit-three {
+    width: 275px;
+    height: 120px;
+    border-color: rgba(90,150,255,0.8);
+    transform: rotateX(65deg) rotateZ(-60deg);
+    animation: orbitRotateThree 9s linear infinite;
+}
+
+/* ORBIT DATA POINTS */
+
+.orbit-dot {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #65f8ff;
+    box-shadow: 0 0 15px #00eaff;
+    top: 50%;
+    left: 0;
+}
+
+.dot-green {
+    background: #4dffc3;
+    box-shadow: 0 0 15px #4dffc3;
+}
+
+.dot-blue {
+    background: #80aaff;
+    box-shadow: 0 0 15px #80aaff;
+}
+
+/* FLOATING DATA PARTICLES */
+
+.data-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: #65f8ff;
+    border-radius: 50%;
+    box-shadow: 0 0 12px #00eaff;
+    animation: particleMove 4s ease-in-out infinite;
+}
+
+.particle-one {
+    left: 20%;
+    top: 30%;
+}
+
+.particle-two {
+    right: 20%;
+    top: 45%;
+    animation-delay: 1s;
+}
+
+.particle-three {
+    left: 32%;
+    bottom: 25%;
+    animation-delay: 2s;
+}
+
+.particle-four {
+    right: 32%;
+    bottom: 30%;
+    animation-delay: 1.5s;
+}
+
+/* PREDICTION WAVE */
+
+.prediction-wave {
+    position: absolute;
+    width: 85%;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #00eaff,
+        #4dffc3,
+        transparent
+    );
+    box-shadow: 0 0 12px #00eaff;
+    animation: waveScan 3s ease-in-out infinite;
+    z-index: 2;
+}
+
+/* LABEL */
+
+.trend-label {
+    position: absolute;
+    bottom: 22px;
+    color: #70eaff;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    z-index: 5;
+}
+
+/* ANIMATIONS */
+
+@keyframes coreFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes coreRotate {
+    from {
+        transform: rotateX(15deg) rotateY(0deg);
+    }
+    to {
+        transform: rotateX(15deg) rotateY(360deg);
+    }
+}
+
+@keyframes orbitRotate {
+    from {
+        transform: rotateX(65deg) rotateZ(0deg);
+    }
+    to {
+        transform: rotateX(65deg) rotateZ(360deg);
+    }
+}
+
+@keyframes orbitRotateTwo {
+    from {
+        transform: rotateX(65deg) rotateZ(60deg);
+    }
+    to {
+        transform: rotateX(65deg) rotateZ(420deg);
+    }
+}
+
+@keyframes orbitRotateThree {
+    from {
+        transform: rotateX(65deg) rotateZ(-60deg);
+    }
+    to {
+        transform: rotateX(65deg) rotateZ(300deg);
+    }
+}
+
+@keyframes particleMove {
+    0%, 100% {
+        transform: translateY(15px) scale(0.6);
+        opacity: 0.3;
+    }
+    50% {
+        transform: translateY(-25px) scale(1.3);
+        opacity: 1;
+    }
+}
+
+@keyframes coreBlink {
+    from {
+        opacity: 0.4;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes gridMove {
+    from {
+        background-position: 0 0;
+    }
+    to {
+        background-position: 0 35px;
+    }
+}
+
+@keyframes waveScan {
+    0%, 100% {
+        transform: translateY(-90px);
+        opacity: 0.2;
+    }
+    50% {
+        transform: translateY(90px);
+        opacity: 1;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="trend-scene">
+
+    <div class="trend-grid"></div>
+
+    <div class="prediction-wave"></div>
+
+    <div class="data-particle particle-one"></div>
+    <div class="data-particle particle-two"></div>
+    <div class="data-particle particle-three"></div>
+    <div class="data-particle particle-four"></div>
+
+    <div class="core-wrapper">
+
+        <div class="orbit orbit-one">
+            <div class="orbit-dot"></div>
+        </div>
+
+        <div class="orbit orbit-two">
+            <div class="orbit-dot dot-green"></div>
+        </div>
+
+        <div class="orbit orbit-three">
+            <div class="orbit-dot dot-blue"></div>
+        </div>
+
+        <div class="data-core">
+            📈
+        </div>
+
+        <div class="core-light"></div>
+
+    </div>
+
+    <div class="trend-label">
+        AI PREDICTIVE DATA ANALYTICS
+    </div>
+
+</div>
+
+</body>
+</html>
+"""
+
+components.html(
+    trend_animation,
+    height=360,
+    scrolling=False
+)
+
+
 # ---------------- SESSION STATE ----------------
+
 if "sensor_history" not in st.session_state:
     st.session_state.sensor_history = []
 
@@ -52,6 +453,7 @@ if "last_history_time" not in st.session_state:
 
 
 # ---------------- COLLECT SENSOR DATA ----------------
+
 def collect_data():
 
     temperature, humidity, gas = get_sensor_data()
@@ -75,37 +477,7 @@ def collect_data():
         st.session_state.last_history_time = now
 
 
-# ---------------- TREND ANALYSIS ----------------
-def analyze_trend(values):
-
-    values = np.array(values, dtype=float)
-
-    if len(values) < 3:
-        return "Insufficient Data", 0, []
-
-    x = np.arange(len(values))
-
-    slope, intercept = np.polyfit(x, values, 1)
-
-    if slope > 0.15:
-        trend = "Increasing"
-    elif slope < -0.15:
-        trend = "Decreasing"
-    else:
-        trend = "Stable"
-
-    future_x = np.arange(
-        len(values),
-        len(values) + 3
-    )
-
-    predictions = slope * future_x + intercept
-
-    return trend, slope, predictions.tolist()
-
-
-# ---------------- HEADER ----------------
-st.title("📈 AI-Based Sensor Trend Analysis")
+# ---------------- INFORMATION ----------------
 
 st.caption(
     "Intelligent analysis of simulated underground sensor data"
@@ -118,6 +490,7 @@ st.info(
 
 
 # ---------------- DASHBOARD ----------------
+
 @st.fragment(run_every="5s")
 def trend_dashboard():
 
@@ -143,6 +516,7 @@ def trend_dashboard():
     gas = recent["Gas"].tolist()
 
     # ---------------- CURRENT VALUES ----------------
+
     st.subheader("📡 Current Sensor Readings")
 
     latest = df.iloc[-1]
@@ -176,6 +550,7 @@ def trend_dashboard():
     st.markdown("---")
 
     # ---------------- ANALYSIS ----------------
+
     st.subheader("🤖 AI Trend Analysis")
 
     temp_trend, temp_slope, temp_prediction = analyze_trend(temperature)
@@ -205,6 +580,7 @@ def trend_dashboard():
     st.markdown("---")
 
     # ---------------- FUTURE PREDICTION ----------------
+
     st.subheader("🔮 Estimated Next 3 Readings")
 
     prediction_df = pd.DataFrame({
@@ -237,6 +613,7 @@ def trend_dashboard():
     st.markdown("---")
 
     # ---------------- GRAPHS ----------------
+
     st.subheader("📊 Sensor Trend Graphs")
 
     tab1, tab2, tab3 = st.tabs([
@@ -266,6 +643,7 @@ def trend_dashboard():
     st.markdown("---")
 
     # ---------------- RISK ANALYSIS ----------------
+
     st.subheader("⚠️ Environmental Risk Analysis")
 
     warnings = []
@@ -299,6 +677,7 @@ def trend_dashboard():
     st.markdown("---")
 
     # ---------------- REPORT ----------------
+
     st.subheader("📋 Analysis Report")
 
     st.write(f"Total recorded readings: **{len(df)}**")
@@ -312,13 +691,47 @@ def trend_dashboard():
     )
 
 
+# ---------------- TREND ANALYSIS FUNCTION ----------------
+
+def analyze_trend(values):
+
+    values = np.array(values, dtype=float)
+
+    if len(values) < 3:
+        return "Insufficient Data", 0, []
+
+    x = np.arange(len(values))
+
+    slope, intercept = np.polyfit(x, values, 1)
+
+    if slope > 0.15:
+        trend = "Increasing"
+    elif slope < -0.15:
+        trend = "Decreasing"
+    else:
+        trend = "Stable"
+
+    future_x = np.arange(
+        len(values),
+        len(values) + 3
+    )
+
+    predictions = slope * future_x + intercept
+
+    return trend, slope, predictions.tolist()
+
+
 trend_dashboard()
 
 
 # ---------------- CLEAR HISTORY ----------------
+
 st.markdown("---")
 
-if st.button("🗑️ Clear Sensor History", use_container_width=True):
+if st.button(
+    "🗑️ Clear Sensor History",
+    use_container_width=True
+):
 
     st.session_state.sensor_history = []
     st.session_state.last_history_time = None
