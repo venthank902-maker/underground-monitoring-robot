@@ -1,6 +1,5 @@
 import streamlit as st
 import streamlit.components.v1 as components
-import datetime
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
@@ -50,12 +49,13 @@ h1, h2, h3 {
     font-weight: bold;
 }
 
-.camera-status {
+.live-time-box {
     background: white;
-    padding: 18px;
-    border-radius: 12px;
+    padding: 22px;
+    border-radius: 15px;
     text-align: center;
-    box-shadow: 0 3px 12px rgba(20,50,90,0.08);
+    border: 1px solid #dbeafe;
+    box-shadow: 0 4px 15px rgba(20,50,90,0.08);
 }
 </style>
 """, unsafe_allow_html=True)
@@ -70,16 +70,14 @@ camera_html = """
 <html>
 <head>
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     padding: 0;
     overflow: hidden;
     background: transparent;
-    font-family: Arial, sans-serif;
+    font-family: Arial;
 }
 
 .camera-3d-container {
@@ -93,7 +91,6 @@ body {
     perspective: 800px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
 .camera-3d {
@@ -108,7 +105,6 @@ body {
     position: relative;
     box-shadow: 0 0 30px #00bfff;
     animation: cameraRotate 5s infinite ease-in-out;
-    transform-style: preserve-3d;
     z-index: 2;
 }
 
@@ -118,7 +114,6 @@ body {
     background: radial-gradient(circle,#38bdf8 5%,#075985 35%,#020617 75%);
     border: 5px solid #94a3b8;
     border-radius: 50%;
-    box-shadow: 0 0 20px #38bdf8;
     animation: lensGlow 2s infinite alternate;
 }
 
@@ -130,7 +125,6 @@ body {
     height: 10px;
     background: #22c55e;
     border-radius: 50%;
-    box-shadow: 0 0 15px #22c55e;
     animation: blink 1s infinite;
 }
 
@@ -148,7 +142,6 @@ body {
     width: 75%;
     height: 2px;
     background: #38bdf8;
-    box-shadow: 0 0 15px #38bdf8;
     animation: scanMove 3s infinite alternate;
 }
 
@@ -162,64 +155,36 @@ body {
 }
 
 @keyframes cameraRotate {
-    0% {
-        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
-    }
-    50% {
-        transform: rotateY(25deg) rotateX(-10deg) translateY(-15px);
-    }
-    100% {
-        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
-    }
+    0% { transform: rotateY(-25deg) rotateX(10deg); }
+    50% { transform: rotateY(25deg) rotateX(-10deg) translateY(-15px); }
+    100% { transform: rotateY(-25deg) rotateX(10deg); }
 }
 
 @keyframes lensGlow {
-    from {
-        box-shadow: 0 0 10px #38bdf8;
-    }
-    to {
-        box-shadow: 0 0 30px #00e5ff;
-    }
+    from { box-shadow: 0 0 10px #38bdf8; }
+    to { box-shadow: 0 0 30px #00e5ff; }
 }
 
 @keyframes blink {
-    0%,100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.2;
-    }
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.2; }
 }
 
 @keyframes ringPulse {
-    0% {
-        transform: scale(0.7);
-        opacity: 0.2;
-    }
-    50% {
-        transform: scale(1.1);
-        opacity: 0.8;
-    }
-    100% {
-        transform: scale(0.7);
-        opacity: 0.2;
-    }
+    0% { transform: scale(0.7); opacity: 0.2; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(0.7); opacity: 0.2; }
 }
 
 @keyframes scanMove {
-    from {
-        transform: translateY(-90px);
-    }
-    to {
-        transform: translateY(90px);
-    }
+    from { transform: translateY(-90px); }
+    to { transform: translateY(90px); }
 }
 </style>
 </head>
 
 <body>
 <div class="camera-3d-container">
-
     <div class="camera-ring"></div>
     <div class="camera-scan"></div>
 
@@ -228,20 +193,13 @@ body {
         <div class="camera-light"></div>
     </div>
 
-    <div class="camera-label">
-        ROBOT CAMERA ACTIVE
-    </div>
-
+    <div class="camera-label">ROBOT CAMERA ACTIVE</div>
 </div>
 </body>
 </html>
 """
 
-components.html(
-    camera_html,
-    height=320,
-    scrolling=False
-)
+components.html(camera_html, height=320, scrolling=False)
 
 # ---------------- CAMERA INFORMATION ----------------
 st.markdown("""
@@ -260,10 +218,7 @@ st.markdown("---")
 # ---------------- CAMERA CAPTURE ----------------
 st.subheader("📸 Camera Capture")
 
-st.write(
-    "Click the camera area below to open your device camera "
-    "and capture a photo."
-)
+st.write("Click the camera area below to capture a photo.")
 
 captured_image = st.camera_input(
     "Capture Image",
@@ -274,7 +229,7 @@ if captured_image is not None:
     st.session_state.captured_photo = captured_image.getvalue()
     st.success("✅ Image captured successfully!")
 
-# ---------------- DISPLAY CAPTURED IMAGE ----------------
+# ---------------- DISPLAY PHOTO ----------------
 if st.session_state.captured_photo is not None:
 
     st.subheader("🖼️ Captured Image")
@@ -315,26 +270,130 @@ with col3:
     else:
         st.warning("🟡 Photo: Waiting")
 
+# ---------------- LIVE IST TIME ----------------
+st.markdown("---")
+st.subheader("🕒 Live Date and Time")
+
+clock_html = """
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background: transparent;
+}
+
+.clock-container {
+    background: linear-gradient(135deg, #071c35, #075477);
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.clock-title {
+    color: #bae6fd;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    letter-spacing: 2px;
+}
+
+.clock-time {
+    font-size: 38px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 2px;
+}
+
+.clock-date {
+    font-size: 17px;
+    color: #bae6fd;
+    margin-top: 12px;
+}
+
+.clock-zone {
+    margin-top: 12px;
+    color: #67e8f9;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+@media(max-width: 500px) {
+    .clock-time {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="clock-container">
+    <div class="clock-title">🌏 INDIAN STANDARD TIME</div>
+    <div class="clock-time" id="liveTime">Loading...</div>
+    <div class="clock-date" id="liveDate">Loading...</div>
+    <div class="clock-zone">📍 Asia/Kolkata | UTC +05:30</div>
+</div>
+
+<script>
+function updateClock() {
+
+    const now = new Date();
+
+    const timeOptions = {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    };
+
+    const dateOptions = {
+        timeZone: "Asia/Kolkata",
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "2-digit"
+    };
+
+    document.getElementById("liveTime").textContent =
+        new Intl.DateTimeFormat("en-IN", timeOptions).format(now);
+
+    document.getElementById("liveDate").textContent =
+        new Intl.DateTimeFormat("en-IN", dateOptions).format(now);
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+
+</body>
+</html>
+"""
+
+components.html(
+    clock_html,
+    height=190,
+    scrolling=False
+)
+
 # ---------------- MOBILE INSTRUCTIONS ----------------
 st.markdown("---")
 st.subheader("📱 Camera Instructions")
 
 st.markdown("""
-1. Open the project directly in Chrome or Safari.
-2. Allow camera permission when your browser asks.
-3. Click the Capture Image camera area.
-4. Take a photo using your phone or computer camera.
-5. The captured photo will appear below.
-6. Click Download Captured Image to save your photo.
+1. Open the project in Chrome or Safari.
+2. Allow camera permission.
+3. Click the Capture Image area.
+4. Take a photo using your device camera.
+5. View the captured photo below.
+6. Download the captured image if required.
 """)
-
-# ---------------- DATE AND TIME ----------------
-st.markdown("---")
-st.subheader("🕒 Date and Time")
-
-st.write(
-    datetime.datetime.now().strftime("%d-%m-%Y  %H:%M:%S")
-)
 
 # ---------------- FOOTER ----------------
 st.markdown("---")
