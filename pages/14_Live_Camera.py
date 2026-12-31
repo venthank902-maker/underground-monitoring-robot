@@ -254,13 +254,13 @@ components.html("""
                 year: 'numeric'
             }).format(now);
 
-            const time = new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Asia/Kolkata',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            }).format(now);
+            time = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+}).format(now);
 
             document.getElementById("clock").textContent =
                 date + " " + time;
