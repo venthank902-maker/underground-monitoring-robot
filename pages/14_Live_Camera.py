@@ -27,10 +27,19 @@ h1, h2, h3 {
 .camera-info {
     background: white;
     border-left: 5px solid #0891b2;
-    padding: 15px;
-    border-radius: 10px;
+    padding: 18px;
+    border-radius: 12px;
     color: #334155;
-    margin: 15px 0;
+    margin: 15px 0 20px 0;
+    box-shadow: 0 3px 12px rgba(20,50,90,0.06);
+    line-height: 1.8;
+}
+
+.camera-info-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #123d70;
+    margin-bottom: 5px;
 }
 
 .stButton button,
@@ -77,7 +86,13 @@ body {
 .camera-3d-container {
     width: 100%;
     height: 300px;
-    background: linear-gradient(135deg,#071c35,#075477);
+
+    background: linear-gradient(
+        135deg,
+        #071c35,
+        #075477
+    );
+
     border-radius: 22px;
 
     display: flex;
@@ -95,7 +110,12 @@ body {
     width: 145px;
     height: 110px;
 
-    background: linear-gradient(145deg,#263f59,#071525);
+    background: linear-gradient(
+        145deg,
+        #263f59,
+        #071525
+    );
+
     border: 3px solid #38bdf8;
     border-radius: 22px;
 
@@ -167,6 +187,7 @@ body {
     height: 2px;
 
     background: #38bdf8;
+
     box-shadow: 0 0 15px #38bdf8;
 
     animation: scanMove 3s infinite alternate;
@@ -185,15 +206,21 @@ body {
 @keyframes cameraRotate {
 
     0% {
-        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
+        transform: rotateY(-25deg)
+                   rotateX(10deg)
+                   translateY(0);
     }
 
     50% {
-        transform: rotateY(25deg) rotateX(-10deg) translateY(-15px);
+        transform: rotateY(25deg)
+                   rotateX(-10deg)
+                   translateY(-15px);
     }
 
     100% {
-        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
+        transform: rotateY(-25deg)
+                   rotateX(10deg)
+                   translateY(0);
     }
 
 }
@@ -295,7 +322,9 @@ components.html(
 st.markdown("""
 <div class="camera-info">
 
-    📷 <b>Camera Information</b><br>
+    <div class="camera-info-title">
+        📷 Camera Information
+    </div>
 
     Capture photos using your phone or computer camera.
     This is a software-based camera capture feature.
@@ -343,7 +372,6 @@ if captured_image is not None:
         use_container_width=True
     )
 
-
 else:
 
     st.info(
@@ -384,11 +412,11 @@ st.subheader("📱 Mobile Camera Instructions")
 
 st.markdown("""
 1. Open the project directly in Chrome or Safari.
-2. Allow camera permission.
+2. Allow camera permission when requested.
 3. Click the Capture Image camera area.
 4. Take a photo using your phone camera.
 5. Captured photo will appear below.
-6. Click Download Captured Image to save it.
+6. Click Download Captured Image to save your photo.
 """)
 
 
