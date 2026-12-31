@@ -484,7 +484,7 @@ alert = st.Page(
 robot = st.Page(
     "pages/5_Robot_Control.py",
     title="Robot Control",
-    icon="🤖"
+    icon=":material/smart_toy:"
 )
 
 obstacle = st.Page(
