@@ -1,10 +1,8 @@
-
 import streamlit as st
 import streamlit.components.v1 as components
 import datetime
 
 # ---------------- PAGE CONFIG ----------------
-
 st.set_page_config(
     page_title="Live Camera Monitoring",
     page_icon="📷",
@@ -12,16 +10,12 @@ st.set_page_config(
 )
 
 # ---------------- SESSION STATE ----------------
-
 if "captured_photo" not in st.session_state:
     st.session_state.captured_photo = None
 
-
 # ---------------- CUSTOM CSS ----------------
-
 st.markdown("""
 <style>
-
 .stApp {
     background: #f2f8ff;
 }
@@ -33,16 +27,16 @@ h1, h2, h3 {
 .camera-info {
     background: white;
     border-left: 5px solid #0891b2;
-    padding: 18px;
+    padding: 20px;
     border-radius: 12px;
     color: #334155;
     margin: 15px 0 20px 0;
-    box-shadow: 0 3px 12px rgba(20,50,90,0.06);
+    box-shadow: 0 3px 12px rgba(20,50,90,0.08);
     line-height: 1.8;
 }
 
 .camera-info-title {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: bold;
     color: #123d70;
     margin-bottom: 8px;
@@ -56,26 +50,26 @@ h1, h2, h3 {
     font-weight: bold;
 }
 
+.camera-status {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 3px 12px rgba(20,50,90,0.08);
+}
 </style>
 """, unsafe_allow_html=True)
 
-
 # ---------------- PAGE TITLE ----------------
-
 st.title("📷 Live Camera Monitoring")
-
 st.subheader("Underground Robot Camera Dashboard")
 
-
 # ---------------- 3D CAMERA ANIMATION ----------------
-
 camera_html = """
 <!DOCTYPE html>
 <html>
 <head>
-
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -180,35 +174,53 @@ body {
 }
 
 @keyframes lensGlow {
-    from { box-shadow: 0 0 10px #38bdf8; }
-    to { box-shadow: 0 0 30px #00e5ff; }
+    from {
+        box-shadow: 0 0 10px #38bdf8;
+    }
+    to {
+        box-shadow: 0 0 30px #00e5ff;
+    }
 }
 
 @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.2; }
+    0%,100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.2;
+    }
 }
 
 @keyframes ringPulse {
-    0% { transform: scale(0.7); opacity: 0.2; }
-    50% { transform: scale(1.1); opacity: 0.8; }
-    100% { transform: scale(0.7); opacity: 0.2; }
+    0% {
+        transform: scale(0.7);
+        opacity: 0.2;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(0.7);
+        opacity: 0.2;
+    }
 }
 
 @keyframes scanMove {
-    from { transform: translateY(-90px); }
-    to { transform: translateY(90px); }
+    from {
+        transform: translateY(-90px);
+    }
+    to {
+        transform: translateY(90px);
+    }
 }
-
 </style>
 </head>
 
 <body>
-
 <div class="camera-3d-container">
 
     <div class="camera-ring"></div>
-
     <div class="camera-scan"></div>
 
     <div class="camera-3d">
@@ -221,7 +233,6 @@ body {
     </div>
 
 </div>
-
 </body>
 </html>
 """
@@ -232,32 +243,26 @@ components.html(
     scrolling=False
 )
 
-
 # ---------------- CAMERA INFORMATION ----------------
-
 st.markdown("""
 <div class="camera-info">
-
     <div class="camera-info-title">
         📷 Camera Information
     </div>
-
-    Capture photos using your phone or computer camera.
-    This is a software-based camera capture feature.
+    Capture photos using your phone or computer camera.<br>
+    This is a software-based camera capture feature.<br>
     No physical robot camera is connected.
-
 </div>
 """, unsafe_allow_html=True)
 
-
-# ---------------- CAMERA CAPTURE ----------------
-
 st.markdown("---")
 
+# ---------------- CAMERA CAPTURE ----------------
 st.subheader("📸 Camera Capture")
 
 st.write(
-    "Click the camera area below to open your device camera."
+    "Click the camera area below to open your device camera "
+    "and capture a photo."
 )
 
 captured_image = st.camera_input(
@@ -266,14 +271,10 @@ captured_image = st.camera_input(
 )
 
 if captured_image is not None:
-
     st.session_state.captured_photo = captured_image.getvalue()
-
     st.success("✅ Image captured successfully!")
 
-
-# ---------------- CAPTURED IMAGE ----------------
-
+# ---------------- DISPLAY CAPTURED IMAGE ----------------
 if st.session_state.captured_photo is not None:
 
     st.subheader("🖼️ Captured Image")
@@ -292,11 +293,12 @@ if st.session_state.captured_photo is not None:
         use_container_width=True
     )
 
+    if st.button("🗑️ Delete Captured Image"):
+        st.session_state.captured_photo = None
+        st.rerun()
 
 # ---------------- CAMERA STATUS ----------------
-
 st.markdown("---")
-
 st.subheader("📊 Camera Status")
 
 col1, col2, col3 = st.columns(3)
@@ -313,42 +315,31 @@ with col3:
     else:
         st.warning("🟡 Photo: Waiting")
 
-
 # ---------------- MOBILE INSTRUCTIONS ----------------
-
 st.markdown("---")
-
-st.subheader("📱 Mobile Camera Instructions")
+st.subheader("📱 Camera Instructions")
 
 st.markdown("""
 1. Open the project directly in Chrome or Safari.
-2. Allow camera permission when requested.
+2. Allow camera permission when your browser asks.
 3. Click the Capture Image camera area.
-4. Take a photo using your phone camera.
-5. Captured photo will appear below.
+4. Take a photo using your phone or computer camera.
+5. The captured photo will appear below.
 6. Click Download Captured Image to save your photo.
 """)
 
-
 # ---------------- DATE AND TIME ----------------
-
 st.markdown("---")
-
 st.subheader("🕒 Date and Time")
 
 st.write(
-    datetime.datetime.now().strftime(
-        "%d-%m-%Y  %H:%M:%S"
-    )
+    datetime.datetime.now().strftime("%d-%m-%Y  %H:%M:%S")
 )
 
-
 # ---------------- FOOTER ----------------
-
 st.markdown("---")
 
 st.caption(
     "Underground Monitoring Robot | "
     "Live Camera Monitoring | Demo Simulation"
 )
-
