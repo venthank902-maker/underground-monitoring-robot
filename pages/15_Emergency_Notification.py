@@ -17,15 +17,48 @@ st.markdown("""
     background: #f2f8ff;
 }
 
+.main .block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* BLUE TITLE BANNER */
+
+.page-banner {
+    background: linear-gradient(120deg, #123451, #087f96);
+    padding: 55px 30px;
+    border-radius: 22px;
+    color: white;
+    margin: 35px 0 30px 0;
+    box-shadow: 0 10px 25px rgba(0, 80, 130, 0.15);
+}
+
+.page-banner h1 {
+    color: white !important;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.page-banner p {
+    color: white !important;
+    font-size: 16px;
+    margin: 12px 0;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------------- PAGE TITLE ----------------
+# ---------------- BLUE TITLE BANNER ----------------
 
-st.title("🚨 Emergency Notification System")
-
-st.subheader("Underground Safety Alerts")
+st.markdown("""
+<div class="page-banner">
+    <h1>🚨 EMERGENCY NOTIFICATION SYSTEM</h1>
+    <p>Underground Monitoring Robot</p>
+    <p>Emergency Alerts & Underground Safety Monitoring</p>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ---------------- RED 3D SHIELD ANIMATION ----------------
@@ -281,4 +314,3 @@ if notifications:
 else:
 
     st.warning("Dashboard notifications are disabled.")
-
