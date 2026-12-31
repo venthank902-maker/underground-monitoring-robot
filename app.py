@@ -464,7 +464,7 @@ humidity = st.Page(
 gas = st.Page(
     "pages/3_Gas.py",
     title="Gas",
-    icon="🔥"
+    icon="☁️"
 )
 
 alert = st.Page(
@@ -655,7 +655,7 @@ with st.sidebar:
 
     st.page_link(temperature, label="Temperature", icon="🌡️")
     st.page_link(humidity, label="Humidity", icon="💧")
-    st.page_link(gas, label="Gas", icon="🔥")
+    st.page_link(gas, label="Gas", icon="☁️")
     st.page_link(alert, label="Alert", icon="🚨")
 
     # Robot Operations
