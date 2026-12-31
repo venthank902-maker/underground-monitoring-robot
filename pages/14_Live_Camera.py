@@ -1,8 +1,6 @@
 
 import streamlit as st
 import streamlit.components.v1 as components
-from datetime import datetime
-import base64
 
 # ---------------- PAGE CONFIG ----------------
 st.set_page_config(
@@ -23,14 +21,30 @@ st.markdown("""
     padding-bottom: 2rem;
 }
 
-.camera-title {
-    text-align: center;
-    color: #087eaa;
-    font-size: 32px;
-    font-weight: bold;
-    margin-bottom: 20px;
+/* BLUE TITLE BANNER */
+.page-banner {
+    background: linear-gradient(120deg, #123451, #087f96);
+    padding: 55px 30px;
+    border-radius: 22px;
+    color: white;
+    margin: 35px 0 30px 0;
+    box-shadow: 0 10px 25px rgba(0, 80, 130, 0.15);
 }
 
+.page-banner h1 {
+    color: white !important;
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0 0 18px 0;
+}
+
+.page-banner p {
+    color: white !important;
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+/* CAMERA INFORMATION */
 .camera-info-title {
     font-size: 25px;
     font-weight: bold;
@@ -38,6 +52,7 @@ st.markdown("""
     margin-bottom: 12px;
 }
 
+/* CAMERA ANIMATION BOX */
 .camera-box {
     background: linear-gradient(135deg, #071d36, #087eaa);
     border-radius: 18px;
@@ -93,15 +108,17 @@ st.markdown("""
     font-weight: bold;
     text-align: center;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- TITLE ----------------
-st.markdown(
-    '<div class="camera-title">📷 Live Camera Monitoring</div>',
-    unsafe_allow_html=True
-)
+# ---------------- BLUE TITLE BANNER ----------------
+st.markdown("""
+<div class="page-banner">
+    <h1>📷 LIVE CAMERA MONITORING SYSTEM</h1>
+    <p>Underground Monitoring Robot</p>
+    <p>Live Camera Capture & Monitoring</p>
+</div>
+""", unsafe_allow_html=True)
 
 # ---------------- CAMERA ANIMATION ----------------
 st.markdown("""
