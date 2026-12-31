@@ -9,11 +9,57 @@ st.set_page_config(
     layout="wide"
 )
 
-# ---------------- PAGE TITLE ----------------
+# ---------------- CUSTOM CSS ----------------
 
-st.title("🧭 Robot Location Tracking")
+st.markdown("""
+<style>
 
-st.subheader("Underground Robot Position Dashboard")
+.stApp {
+    background: #f2f8ff;
+}
+
+.main .block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+}
+
+/* BLUE TITLE BANNER */
+
+.page-banner {
+    background: linear-gradient(120deg, #123451, #087f96);
+    padding: 55px 30px;
+    border-radius: 22px;
+    color: white;
+    margin: 35px 0 30px 0;
+    box-shadow: 0 10px 25px rgba(0, 80, 130, 0.15);
+}
+
+.page-banner h1 {
+    color: white !important;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.page-banner p {
+    color: white !important;
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# ---------------- BLUE TITLE BANNER ----------------
+
+st.markdown("""
+<div class="page-banner">
+    <h1>🧭 ROBOT LOCATION TRACKING SYSTEM</h1>
+    <p>Underground Monitoring Robot</p>
+    <p>Robot Position & Location Monitoring Dashboard</p>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ---------------- 3D ANIMATION ----------------
@@ -239,7 +285,7 @@ components.html(
 )
 
 
-# ---------------- ORIGINAL CODE ----------------
+# ---------------- ROBOT LOCATION ----------------
 
 st.info("Demo Simulation - Not real GPS data.")
 
@@ -288,4 +334,3 @@ st.write(
 )
 
 st.success("Robot location simulation is active.")
-
