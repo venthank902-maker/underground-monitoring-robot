@@ -11,6 +11,12 @@ st.set_page_config(
     layout="wide"
 )
 
+# ---------------- SESSION STATE ----------------
+
+if "captured_photo" not in st.session_state:
+    st.session_state.captured_photo = None
+
+
 # ---------------- CUSTOM CSS ----------------
 
 st.markdown("""
@@ -39,10 +45,9 @@ h1, h2, h3 {
     font-size: 18px;
     font-weight: bold;
     color: #123d70;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
 }
 
-.stButton button,
 .stDownloadButton button {
     background: linear-gradient(90deg,#1269e8,#08a5d8);
     color: white;
@@ -86,49 +91,29 @@ body {
 .camera-3d-container {
     width: 100%;
     height: 300px;
-
-    background: linear-gradient(
-        135deg,
-        #071c35,
-        #075477
-    );
-
+    background: linear-gradient(135deg,#071c35,#075477);
     border-radius: 22px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     perspective: 800px;
     overflow: hidden;
     position: relative;
-
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
 .camera-3d {
     width: 145px;
     height: 110px;
-
-    background: linear-gradient(
-        145deg,
-        #263f59,
-        #071525
-    );
-
+    background: linear-gradient(145deg,#263f59,#071525);
     border: 3px solid #38bdf8;
     border-radius: 22px;
-
     display: flex;
     justify-content: center;
     align-items: center;
-
     position: relative;
-
     box-shadow: 0 0 30px #00bfff;
-
     animation: cameraRotate 5s infinite ease-in-out;
-
     transform-style: preserve-3d;
     z-index: 2;
 }
@@ -136,19 +121,10 @@ body {
 .camera-lens {
     width: 62px;
     height: 62px;
-
-    background: radial-gradient(
-        circle,
-        #38bdf8 5%,
-        #075985 35%,
-        #020617 75%
-    );
-
+    background: radial-gradient(circle,#38bdf8 5%,#075985 35%,#020617 75%);
     border: 5px solid #94a3b8;
     border-radius: 50%;
-
     box-shadow: 0 0 20px #38bdf8;
-
     animation: lensGlow 2s infinite alternate;
 }
 
@@ -156,47 +132,35 @@ body {
     position: absolute;
     top: 12px;
     right: 15px;
-
     width: 10px;
     height: 10px;
-
     background: #22c55e;
     border-radius: 50%;
-
     box-shadow: 0 0 15px #22c55e;
-
     animation: blink 1s infinite;
 }
 
 .camera-ring {
     position: absolute;
-
     width: 230px;
     height: 230px;
-
     border: 2px solid rgba(56,189,248,0.4);
     border-radius: 50%;
-
     animation: ringPulse 3s infinite;
 }
 
 .camera-scan {
     position: absolute;
-
     width: 75%;
     height: 2px;
-
     background: #38bdf8;
-
     box-shadow: 0 0 15px #38bdf8;
-
     animation: scanMove 3s infinite alternate;
 }
 
 .camera-label {
     position: absolute;
     bottom: 25px;
-
     color: #bae6fd;
     font-size: 13px;
     font-weight: bold;
@@ -204,84 +168,39 @@ body {
 }
 
 @keyframes cameraRotate {
-
     0% {
-        transform: rotateY(-25deg)
-                   rotateX(10deg)
-                   translateY(0);
+        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
     }
-
     50% {
-        transform: rotateY(25deg)
-                   rotateX(-10deg)
-                   translateY(-15px);
+        transform: rotateY(25deg) rotateX(-10deg) translateY(-15px);
     }
-
     100% {
-        transform: rotateY(-25deg)
-                   rotateX(10deg)
-                   translateY(0);
+        transform: rotateY(-25deg) rotateX(10deg) translateY(0);
     }
-
 }
 
 @keyframes lensGlow {
-
-    from {
-        box-shadow: 0 0 10px #38bdf8;
-    }
-
-    to {
-        box-shadow: 0 0 30px #00e5ff;
-    }
-
+    from { box-shadow: 0 0 10px #38bdf8; }
+    to { box-shadow: 0 0 30px #00e5ff; }
 }
 
 @keyframes blink {
-
-    0%, 100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.2;
-    }
-
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
 }
 
 @keyframes ringPulse {
-
-    0% {
-        transform: scale(0.7);
-        opacity: 0.2;
-    }
-
-    50% {
-        transform: scale(1.1);
-        opacity: 0.8;
-    }
-
-    100% {
-        transform: scale(0.7);
-        opacity: 0.2;
-    }
-
+    0% { transform: scale(0.7); opacity: 0.2; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(0.7); opacity: 0.2; }
 }
 
 @keyframes scanMove {
-
-    from {
-        transform: translateY(-90px);
-    }
-
-    to {
-        transform: translateY(90px);
-    }
-
+    from { transform: translateY(-90px); }
+    to { transform: translateY(90px); }
 }
 
 </style>
-
 </head>
 
 <body>
@@ -293,11 +212,8 @@ body {
     <div class="camera-scan"></div>
 
     <div class="camera-3d">
-
         <div class="camera-lens"></div>
-
         <div class="camera-light"></div>
-
     </div>
 
     <div class="camera-label">
@@ -349,34 +265,31 @@ captured_image = st.camera_input(
     key="live_camera_capture"
 )
 
+if captured_image is not None:
+
+    st.session_state.captured_photo = captured_image.getvalue()
+
+    st.success("✅ Image captured successfully!")
+
 
 # ---------------- CAPTURED IMAGE ----------------
 
-if captured_image is not None:
-
-    st.success("✅ Image captured successfully!")
+if st.session_state.captured_photo is not None:
 
     st.subheader("🖼️ Captured Image")
 
     st.image(
-        captured_image,
+        st.session_state.captured_photo,
         caption="Underground Robot Camera Image",
         use_container_width=True
     )
 
     st.download_button(
         label="⬇️ Download Captured Image",
-        data=captured_image.getvalue(),
+        data=st.session_state.captured_photo,
         file_name="underground_robot_photo.jpg",
         mime="image/jpeg",
         use_container_width=True
-    )
-
-else:
-
-    st.info(
-        "Camera is waiting. Allow camera permission "
-        "when your browser asks."
     )
 
 
@@ -389,16 +302,13 @@ st.subheader("📊 Camera Status")
 col1, col2, col3 = st.columns(3)
 
 with col1:
-
     st.success("📷 Camera System: Ready")
 
 with col2:
-
     st.info("⚙️ Mode: Manual Capture")
 
 with col3:
-
-    if captured_image is not None:
+    if st.session_state.captured_photo is not None:
         st.success("🟢 Photo: Captured")
     else:
         st.warning("🟡 Photo: Waiting")
@@ -441,3 +351,4 @@ st.caption(
     "Underground Monitoring Robot | "
     "Live Camera Monitoring | Demo Simulation"
 )
+
