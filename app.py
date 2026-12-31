@@ -698,7 +698,10 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-    st.page_link(robot, label="Robot Control", icon=":material/smart_toy:")
+    st.page_link(
+    robot,
+    label="🤖 Robot Control"
+)
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
     st.page_link(battery, label="Battery Monitoring", icon="🔋")
     st.page_link(camera, label="Live Camera Monitoring", icon="📷")
