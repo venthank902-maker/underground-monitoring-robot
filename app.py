@@ -58,6 +58,14 @@ section[data-testid="stSidebar"] [data-testid="stAlert"] p {
     font-weight: 600 !important;
 }
 
+/* Make Material icons in sidebar navigation clearly visible */
+section[data-testid="stSidebar"] [data-testid="stPageLink"] svg {
+    color: #20c9ef !important;
+    fill: #20c9ef !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
+}
+
 .sidebar-heading {
     color: #9bb9df !important;
     font-size: 11px !important;
@@ -633,7 +641,33 @@ with st.sidebar:
 
     st.markdown("""
     <div style="text-align:center;padding:10px 5px 20px;">
-        <div style="font-size:60px;">🤖</div>
+        <div style="
+            width:82px;
+            height:82px;
+            margin:0 auto 12px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:radial-gradient(circle,#164c70 0%,#0b2342 72%);
+            border:2px solid #20c9ef;
+            box-shadow:0 0 18px rgba(32,201,239,.65), inset 0 0 12px rgba(32,201,239,.25);
+        ">
+            <svg width="55" height="55" viewBox="0 0 64 64" fill="none"
+                 xmlns="http://www.w3.org/2000/svg" aria-label="Robot logo">
+                <path d="M32 8V14" stroke="#20e5ff" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="32" cy="6" r="3" fill="#20e5ff"/>
+                <rect x="10" y="16" width="44" height="34" rx="10"
+                      fill="#153e60" stroke="#20e5ff" stroke-width="3"/>
+                <rect x="16" y="23" width="32" height="17" rx="5"
+                      fill="#071b35" stroke="#65eaff" stroke-width="2"/>
+                <circle cx="24" cy="31.5" r="4" fill="#20e5ff"/>
+                <circle cx="40" cy="31.5" r="4" fill="#20e5ff"/>
+                <path d="M25 44H39" stroke="#20e5ff" stroke-width="3" stroke-linecap="round"/>
+                <path d="M5 27V39M59 27V39" stroke="#20e5ff" stroke-width="4" stroke-linecap="round"/>
+                <path d="M22 53V57M42 53V57" stroke="#20e5ff" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+        </div>
         <h2 style="color:white;font-size:20px;">
             Underground<br>
             Monitoring <span style="color:#20c9ef;">Robot</span>
@@ -664,7 +698,7 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
-    st.page_link(robot, label="Robot Control", icon="🤖")
+    st.page_link(robot, label="Robot Control", icon=":material/smart_toy:")
     st.page_link(obstacle, label="Obstacle Detection", icon="🎯")
     st.page_link(battery, label="Battery Monitoring", icon="🔋")
     st.page_link(camera, label="Live Camera Monitoring", icon="📷")
