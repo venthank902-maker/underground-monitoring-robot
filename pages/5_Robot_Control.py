@@ -1,13 +1,80 @@
+
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.title("⚙️ Robot Control")
-st.subheader("3D Mechanical Hand Control")
-st.caption("Futuristic Robotic Movement System")
+st.set_page_config(
+    page_title="Robot Control",
+    page_icon="🤖",
+    layout="wide"
+)
+
+# ---------------- CUSTOM CSS ----------------
+st.markdown("""
+<style>
+.stApp {
+    background: #f1f8ff;
+}
+
+.main .block-container {
+    padding-top: 2rem;
+}
+
+.robot-banner {
+    background: linear-gradient(120deg, #123451, #07869a);
+    padding: 42px 30px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px rgba(0, 130, 170, 0.18);
+}
+
+.robot-banner h1 {
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 30px;
+}
+
+.robot-banner p {
+    color: white;
+    font-size: 15px;
+    margin: 10px 0;
+}
+
+div.stButton > button {
+    background: linear-gradient(90deg, #1674e8, #08a7c9);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    height: 45px;
+    font-weight: bold;
+}
+
+div.stButton > button:hover {
+    color: white;
+    border: 1px solid #00cfff;
+    box-shadow: 0 0 12px #00bfff;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- BLUE TITLE BANNER ----------------
+st.markdown("""
+<div class="robot-banner">
+    <h1>⚙️ LIVE ROBOT CONTROL</h1>
+    <p>Underground Robot Monitoring System</p>
+    <p>3D Mechanical Hand Movement & Control</p>
+</div>
+""", unsafe_allow_html=True)
 
 # ---------------- SESSION STATE ----------------
 if "hand_pose" not in st.session_state:
     st.session_state.hand_pose = "open"
+
+# ---------------- CONTROL TITLE ----------------
+st.subheader("3D Mechanical Hand Control")
+st.caption("Futuristic Robotic Movement System")
 
 # ---------------- CONTROL BUTTONS ----------------
 col1, col2 = st.columns(2)
@@ -66,7 +133,6 @@ body {
 }
 
 /* PALM */
-
 .palm {
     position: absolute;
     width: 155px;
@@ -88,7 +154,6 @@ body {
 }
 
 /* WRIST */
-
 .wrist {
     position: absolute;
     width: 100px;
@@ -118,7 +183,6 @@ body {
 }
 
 /* FINGERS */
-
 .finger {
     position: absolute;
     bottom: 210px;
@@ -164,7 +228,6 @@ body {
 .closed .little { transform: rotate(85deg); }
 
 /* THUMB */
-
 .thumb {
     position: absolute;
     width: 32px;
@@ -185,7 +248,6 @@ body {
 }
 
 /* LIGHT */
-
 .light {
     position: absolute;
     left: 158px;
@@ -204,7 +266,6 @@ body {
 }
 
 /* FINGER DETAILS */
-
 .label {
     position: absolute;
     bottom: 12px;
@@ -214,7 +275,6 @@ body {
     font-size: 13px;
     letter-spacing: 3px;
 }
-
 </style>
 </head>
 
@@ -280,7 +340,6 @@ html_code = html_code.replace("POSE", pose)
 components.html(html_code, height=540, scrolling=False)
 
 # ---------------- STATUS ----------------
-
 st.divider()
 
 st.subheader("Mechanical Hand Status")
